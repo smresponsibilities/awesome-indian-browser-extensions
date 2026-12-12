@@ -1,0 +1,16 @@
+name: Report a correction
+description: Report inaccurate or outdated information
+body:
+  - type: input
+    id: reference
+    attributes:
+      label: Public reference or listing ID
+    validations:
+      required: true
+  - type: textarea
+    id: evidence
+    attributes:
+      label: Evidence and requested action
+      description: Use public evidence only. Never share credentials, private contact details or sensitive information.
+    validations:
+      required: true
