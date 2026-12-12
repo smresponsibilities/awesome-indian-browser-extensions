@@ -10,8 +10,8 @@ concurrency:
   cancel-in-progress: true
 jobs:
   validate:
-    runs-on: ubuntu-latest
-    timeout-minutes: 5
+    runs-on: ubuntu-24.04
+    timeout-minutes: 8
     steps:
       - uses: actions/checkout@11bd71901bbe5b1630ceea73d27597364c9af683
         with:
@@ -91,3 +91,24 @@ jobs:
           else
             echo "Catalog checks not applicable until substantive implementation is approved."
           fi
+      - name: Browser smoke with preinstalled Chrome
+        shell: bash
+        env:
+          BROWSER_ARTIFACTS: ${{ runner.temp }}/catalog-browser-evidence
+        run: |
+          python3 -m venv "$RUNNER_TEMP/catalog-browser-venv"
+          "$RUNNER_TEMP/catalog-browser-venv/bin/python" -m pip install --no-deps --only-binary=:all: -r tests/requirements-browser.txt
+          "$RUNNER_TEMP/catalog-browser-venv/bin/python" -m pip check
+          export CHROME_BIN="$(command -v google-chrome)"
+          test -x "$CHROME_BIN"
+          "$CHROME_BIN" --version
+          mkdir -p "$BROWSER_ARTIFACTS"
+          "$RUNNER_TEMP/catalog-browser-venv/bin/python" scripts/browser_smoke.py 2>&1 | tee "$BROWSER_ARTIFACTS/browser-tests.txt"
+      - name: Upload synthetic browser evidence
+        if: always()
+        uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9
+        with:
+          name: catalog-browser-evidence
+          path: ${{ runner.temp }}/catalog-browser-evidence
+          retention-days: 7
+          if-no-files-found: warn

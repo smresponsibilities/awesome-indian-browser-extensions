@@ -1,0 +1,5 @@
+# Optional browser test dependencies; no runtime dependency.
+playwright==1.57.0
+greenlet==3.2.4
+pyee==13.0.0
+typing-extensions==4.15.0
