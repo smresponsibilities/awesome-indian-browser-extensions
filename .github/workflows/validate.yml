@@ -1,0 +1,93 @@
+name: Directory bootstrap validation
+on:
+  pull_request:
+  push:
+    branches: [main, 'review/**']
+permissions:
+  contents: read
+concurrency:
+  group: directory-bootstrap-${{ github.event_name }}-${{ github.ref }}
+  cancel-in-progress: true
+jobs:
+  validate:
+    runs-on: ubuntu-latest
+    timeout-minutes: 5
+    steps:
+      - uses: actions/checkout@11bd71901bbe5b1630ceea73d27597364c9af683
+        with:
+          persist-credentials: false
+      - name: Validate tracked documentation and JSON
+        shell: bash
+        run: |
+          python3 - <<'PY'
+          import json
+          import subprocess
+          from pathlib import Path
+
+          def unique_keys(pairs):
+              result = {}
+              for key, value in pairs:
+                  if key in result:
+                      raise ValueError(f"Duplicate JSON key: {key}")
+                  result[key] = value
+              return result
+
+          def reject_constant(value):
+              raise ValueError(f"Nonstandard JSON constant: {value}")
+
+          def parse_json(text):
+              return json.loads(text, object_pairs_hook=unique_keys,
+                                parse_constant=reject_constant)
+
+          # Regression fixtures: prove failures are not silently accepted.
+          if parse_json('{"items": []}') != {"items": []}:
+              raise SystemExit("Valid JSON fixture failed")
+          for invalid in ('{"a": 1, "a": 2}', '{"a": NaN}', '{"a":'):
+              try:
+                  parse_json(invalid)
+              except ValueError:
+                  continue
+              raise SystemExit("Invalid JSON fixture accepted")
+
+          tracked = [Path(p.decode("utf-8")) for p in
+                     subprocess.check_output(["git", "ls-files", "-z"]).split(b"\0") if p]
+          for required in (Path("README.md"), Path("docs/IMPLEMENTATION_REVIEW.md")):
+              if required not in tracked or not required.is_file() or required.is_symlink():
+                  raise SystemExit(f"Missing or unsafe required document: {required}")
+              if not required.read_text(encoding="utf-8").strip():
+                  raise SystemExit(f"Empty required document: {required}")
+
+          checked = 0
+          for path in tracked:
+              if path.suffix.lower() not in (".md", ".json"):
+                  continue
+              if path.is_symlink() or not path.is_file():
+                  raise SystemExit(f"Unsafe tracked document: {path}")
+              text = path.read_text(encoding="utf-8")
+              if "\x00" in text:
+                  raise SystemExit(f"NUL in tracked document: {path}")
+              if path.suffix.lower() == ".json":
+                  parse_json(text)
+              checked += 1
+          print(f"Validated {checked} tracked documents; 4 JSON fixtures passed.")
+          if Path("data/entries.json") not in tracked:
+              print("::notice::Bootstrap only: no catalog yet. No entry qualification, link or launch-readiness claim.")
+          else:
+              for required in ("data/schema.json", "scripts/validate.py",
+                               "scripts/generate.py"):
+                  if Path(required) not in tracked:
+                      raise SystemExit(f"Catalog present without required validation component: {required}")
+              if not any(p.parts[0] == "tests" and p.name.startswith("test_")
+                         and p.suffix == ".py" for p in tracked):
+                  raise SystemExit("Catalog present without regression tests")
+          PY
+      - name: Validate catalog when implemented
+        shell: bash
+        run: |
+          if test -f data/entries.json; then
+            python3 scripts/validate.py
+            python3 scripts/generate.py --check
+            python3 -m unittest discover -s tests -v
+          else
+            echo "Catalog checks not applicable until substantive implementation is approved."
+          fi
