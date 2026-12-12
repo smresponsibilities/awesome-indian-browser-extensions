@@ -1,5 +1,7 @@
 """Dependency-free strict catalog validation, shared across bootstrap directories."""
 import json
+import ipaddress
+import unicodedata
 import re
 from datetime import date, datetime, timezone
 from pathlib import Path
@@ -21,47 +23,88 @@ def load(name):
     return json.loads((ROOT / "data" / name).read_text(encoding="utf-8"),
                       object_pairs_hook=unique, parse_constant=reject)
 
-def canonical(url, evidence=False):
-    if not isinstance(url, str) or any(ord(c) < 33 or ord(c) == 127 for c in url) or "\\" in url:
-        raise ValueError("Invalid URL")
+def safe_url(url, canonical_only=False):
+    if not isinstance(url, str) or not url or any(
+        c.isspace() or unicodedata.category(c).startswith('C') or c in '\\<>()'
+        for c in url
+    ):
+        raise ValueError('Invalid URL characters')
     p = urlsplit(url)
-    if p.scheme != "https" or not p.hostname or p.username or p.password or p.port not in (None,443):
-        raise ValueError("Expected HTTPS URL without credentials or custom port")
-    if not evidence and (p.query or p.fragment):
-        raise ValueError("Canonical URL must not have query or fragment")
-    host = p.hostname.lower()
-    path = p.path.rstrip("/")
-    return host + (path.lower() if host == "github.com" else path)
+    if p.scheme != 'https' or not p.hostname or p.username is not None or p.password is not None or p.port not in (None, 443):
+        raise ValueError('Expected credential-free HTTPS URL on port 443')
+    if canonical_only and ('?' in url or '#' in url):
+        raise ValueError('Canonical URL must not contain query or fragment')
+    host = p.hostname.rstrip('.').encode('idna').decode('ascii').lower()
+    try:
+        address = ipaddress.ip_address(host)
+    except ValueError:
+        if '.' not in host or not re.fullmatch(r'[a-z0-9.-]+', host) or any(
+            not label or label.startswith('-') or label.endswith('-') or len(label) > 63
+            for label in host.split('.')
+        ) or host.endswith(('.local', '.localhost', '.internal', '.test', '.invalid')):
+            raise ValueError('Expected public hostname')
+        if not re.search(r'[a-z]', host.rsplit('.', 1)[-1]):
+            raise ValueError('Ambiguous numeric hostname')
+    else:
+        if not address.is_global or address.is_multicast:
+            raise ValueError('Non-public IP literal')
+    return p, host
+
+def canonical(url):
+    p, host = safe_url(url, canonical_only=True)
+    path = p.path.rstrip('/')
+    if re.search(r'%(?![0-9a-fA-F]{2})', path):
+        raise ValueError('Malformed URL encoding')
+    def normalize(match):
+        ch = chr(int(match.group()[1:], 16))
+        return ch if re.fullmatch(r'[A-Za-z0-9._~-]', ch) else match.group().upper()
+    path = re.sub(r'%[0-9a-fA-F]{2}', normalize, path)
+    if any(x in ('.', '..') for x in path.split('/')):
+        raise ValueError('Ambiguous dot segment')
+    if host == 'github.com':
+        path = path.lower()
+        if len(path.strip('/').split('/')) == 2 and path.endswith('.git'):
+            path = path[:-4]
+    return host + path
+
+def identity(name):
+    return ' '.join(unicodedata.normalize('NFKC', name).casefold().split())
+
+def valid_text(value):
+    return isinstance(value, str) and bool(value.strip()) and not any(
+        unicodedata.category(c).startswith('C') for c in value
+    )
 
 def validate(entries, config):
     if not isinstance(entries, list):
         raise ValueError("Expected array")
-    seen, ids = set(), set()
+    seen, ids, names = set(), set(), set()
     fields = {"id","name","category","url","description","sources","verified_on","status","metadata"}
     for entry in entries:
         if not isinstance(entry, dict) or set(entry) != fields:
             raise ValueError("Incorrect entry fields")
         for k in fields - {"sources","metadata"}:
-            if not isinstance(entry[k], str) or not entry[k].strip() or any(ord(c) < 32 for c in entry[k]):
+            if not valid_text(entry[k]):
                 raise ValueError("Missing or invalid " + k)
         if not re.fullmatch(r"[a-z0-9][a-z0-9-]*", entry["id"]):
             raise ValueError("Invalid ID")
         url = canonical(entry["url"])
-        if url in seen or entry["id"] in ids:
+        name = identity(entry["name"])
+        if url in seen or entry["id"] in ids or name in names:
             raise ValueError("Duplicate canonical URL or ID")
-        seen.add(url); ids.add(entry["id"])
+        seen.add(url); ids.add(entry["id"]); names.add(name)
         if entry["category"] not in config["categories"] or entry["status"] != "documented":
             raise ValueError("Unapproved category or status")
         if not isinstance(entry["sources"], list) or not entry["sources"]:
             raise ValueError("Evidence required")
         for source in entry["sources"]:
-            canonical(source, evidence=True)
+            safe_url(source)
         if not re.fullmatch(r"\d{4}-\d{2}-\d{2}", entry["verified_on"]) or date.fromisoformat(entry["verified_on"]) > datetime.now(timezone.utc).date():
             raise ValueError("Invalid verification date")
         metadata = entry["metadata"]
         if not isinstance(metadata, dict) or set(metadata) != set(config["metadata_fields"]):
             raise ValueError("Missing or unexpected product metadata")
-        if any(not isinstance(v,str) or not v.strip() or any(ord(c)<32 for c in v) for v in metadata.values()):
+        if any(not valid_text(v) for v in metadata.values()):
             raise ValueError("Metadata must contain explicit text or unknown")
         if config["kind"] == "resumes" and metadata["consent"] != "explicit-opt-in":
             raise ValueError("Explicit opt-in required")
