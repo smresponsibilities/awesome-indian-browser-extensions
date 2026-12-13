@@ -91,11 +91,19 @@ jobs:
           else
             echo "Catalog checks not applicable until substantive implementation is approved."
           fi
+      - name: Provision multilingual browser test fonts
+        shell: bash
+        run: |
+          sudo apt-get update -qq
+          sudo apt-get install -y --no-install-recommends fonts-noto-core
+          dpkg-query -W fonts-noto-core
+          fc-match ':lang=hi'
       - name: Browser smoke with preinstalled Chrome
         shell: bash
         env:
           BROWSER_ARTIFACTS: ${{ runner.temp }}/catalog-browser-evidence
         run: |
+          set -o pipefail
           python3 -m venv "$RUNNER_TEMP/catalog-browser-venv"
           "$RUNNER_TEMP/catalog-browser-venv/bin/python" -m pip install --no-deps --only-binary=:all: -r tests/requirements-browser.txt
           "$RUNNER_TEMP/catalog-browser-venv/bin/python" -m pip check

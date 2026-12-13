@@ -103,6 +103,33 @@ class BrowserSmoke(unittest.TestCase):
                 if size == 1:
                     page.screenshot(path=OUTPUT / "populated-mobile.png")
 
+    def test_devanagari_platform_font(self):
+        # Use actual generated HTML and isolate Hindi from Latin text so
+        # Chromium reports the font that really supplied the rendered glyphs.
+        entries = fixtures(1)
+        entries[0]["description"] = "नमस्ते"
+        page = self.page()
+        self.load_page(page, render_html(entries, CONFIG))
+        target = page.locator("article p").filter(has_text="नमस्ते")
+        expect(target).to_have_text("नमस्ते")
+        expect(target).to_be_visible()
+        page.evaluate("document.fonts.ready")
+        session = page.context.new_cdp_session(page)
+        self.addCleanup(session.detach)
+        session.send("DOM.enable")
+        session.send("CSS.enable")
+        root = session.send("DOM.getDocument")["root"]["nodeId"]
+        node = session.send("DOM.querySelector", {
+            "nodeId": root, "selector": "article p:nth-of-type(2)"
+        })["nodeId"]
+        self.assertGreater(node, 0)
+        fonts = session.send("CSS.getPlatformFontsForNode", {"nodeId": node})["fonts"]
+        print("Devanagari platform fonts:", fonts, flush=True)
+        target.screenshot(path=OUTPUT / "devanagari-glyphs.png")
+        self.assertTrue(any("Devanagari" in font["familyName"]
+                            and font["glyphCount"] > 0 for font in fonts),
+                        f"No Devanagari font supplying actual glyphs: {fonts}")
+
     def test_no_javascript(self):
         page = self.page(js=False)
         # A navigation creates the document with scripting disabled.
