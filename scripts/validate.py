@@ -86,6 +86,9 @@ def validate(entries, config):
         for k in fields - {"sources","metadata"}:
             if not valid_text(entry[k]):
                 raise ValueError("Missing or invalid " + k)
+        if any(re.search(r'@|#\d|https?://|www\.', entry[k], re.IGNORECASE)
+               for k in ("name", "description")):
+            raise ValueError("Unreviewed link or notification-like entry text")
         if not re.fullmatch(r"[a-z0-9][a-z0-9-]*", entry["id"]):
             raise ValueError("Invalid ID")
         url = canonical(entry["url"])
