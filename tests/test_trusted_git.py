@@ -161,6 +161,38 @@ class TrustedGitTests(unittest.TestCase):
         for bad in ("HEAD", "../outside", "--help", "a" * 39):
             self.assert_rejected(bad)
 
+    def test_nonfinite_json_and_path_allowlist(self):
+        for raw in ("1e999", "-1e999", '{"x":NaN}', '{"x":1,"x":2}'):
+            with self.subTest(raw=raw), self.assertRaises(ValueError):
+                gate.strict_json(raw)
+        self.assertEqual(gate.strict_json('{"x":1.5}'), {"x": 1.5})
+        for path in ("../outside", "data/../README.md", ":/README.md", "scripts/validate.py"):
+            with self.subTest(path=path), self.assertRaises(ValueError):
+                gate.blob(self.repo, self.base, path)
+
+    def test_safe_actionable_cli_feedback(self):
+        bad = self.fixture(1)
+        marker = "UNTRUSTED_SECRET_MARKER"
+        bad[marker] = True
+        self.write("data/entries.json", json.dumps([self.fixture(0), bad]))
+        head = self.commit("malformed entry")
+        result = subprocess.run([sys.executable, str(v.ROOT / "scripts/trusted_submission.py"),
+                                 "--repo", str(self.repo), "--base", self.base, "--head", head],
+                                capture_output=True, text=True, timeout=20)
+        self.assertEqual(result.returncode, 1)
+        feedback = json.loads(result.stdout)
+        self.assertEqual(feedback["status"], "rejected")
+        self.assertEqual(feedback["code"], "TRUST006")
+        self.assertIn("scripts/validate.py", feedback["fix"])
+        self.assertNotIn(marker, result.stdout + result.stderr)
+        self.write("data/entries.json", '{"x":1e999}')
+        head = self.commit("nonfinite JSON")
+        result = subprocess.run([sys.executable, str(v.ROOT / "scripts/trusted_submission.py"),
+                                 "--repo", str(self.repo), "--base", self.base, "--head", head],
+                                capture_output=True, text=True, timeout=20)
+        self.assertEqual(result.returncode, 1)
+        self.assertEqual(json.loads(result.stdout)["code"], "TRUST001")
+
 
 if __name__ == "__main__":
     unittest.main()
