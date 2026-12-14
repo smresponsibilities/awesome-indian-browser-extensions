@@ -18,7 +18,12 @@ class TrustedWorkflowTests(unittest.TestCase):
         source = v.ROOT / ".github/workflows/trusted-contributor.yml"
         lines = source.read_text(encoding="utf-8").splitlines()
         start = lines.index("        run: |") + 1
-        command = "\n".join(line[10:] for line in lines[start:] if line.strip()) + "\n"
+        end = next((i for i in range(start, len(lines)) if lines[i].strip() and not lines[i].startswith("          ")), len(lines))
+        command = "\n".join(line[10:] for line in lines[start:end] if line.strip()) + "\n"
+        self.assertIn("pull-requests: write", "\n".join(lines[end:]))
+        self.assertNotIn("pull-requests: write", "\n".join(lines[:end]))
+        self.assertNotIn("GITHUB_TOKEN:", "\n".join(lines[:end]))
+        self.assertNotIn("git fetch", "\n".join(lines[end:]))
         fixture = fixture_module.TrustedGitTests("test_clean_append")
         fixture.setUp()
         self.addCleanup(fixture.doCleanups)
@@ -38,13 +43,16 @@ class TrustedWorkflowTests(unittest.TestCase):
             r = subprocess.run(["git", "clone", "-q", "--depth=1", fixture.repo.as_uri(), str(clone)],
                                env=fixture.env, capture_output=True, text=True, timeout=30)
             self.assertEqual(r.returncode, 0, r.stderr)
+            output = Path(td) / "review-output"
             def run(number="1", expected_base=base, expected_head=head):
-                env = dict(fixture.env, PR_NUMBER=number, BASE_SHA=expected_base, HEAD_SHA=expected_head)
+                output.write_text("", encoding="utf-8")
+                env = dict(fixture.env, PR_NUMBER=number, BASE_SHA=expected_base, HEAD_SHA=expected_head, GITHUB_OUTPUT=str(output))
                 return subprocess.run(["bash", "-c", command], cwd=clone, env=env,
                                       capture_output=True, text=True, timeout=30)
             good = run()
             self.assertEqual(good.returncode, 0, good.stderr + good.stdout)
             self.assertIn('"additions": 1', good.stdout)
+            self.assertEqual(output.read_text().splitlines(), ["status=catalog-validated", "code="])
             for label, result in (
                 ("missing merge ref", run(number="999")),
                 ("malformed PR number", run(number="1; false")),
@@ -69,6 +77,7 @@ class TrustedWorkflowTests(unittest.TestCase):
             bad = run(expected_head=bad_head)
             self.assertNotEqual(bad.returncode, 0)
             self.assertIn("cannot modify infrastructure", bad.stderr + bad.stdout)
+            self.assertEqual(output.read_text().splitlines(), ["status=rejected", "code=TRUST004"])
             self.assertNotIn("CANDIDATE_EXECUTED", bad.stderr + bad.stdout)
             current = subprocess.check_output(["git", "-C", str(clone), "rev-parse", "HEAD"], text=True).strip()
             self.assertEqual(current, base)

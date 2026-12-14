@@ -12,6 +12,9 @@ jobs:
   review:
     runs-on: ubuntu-24.04
     timeout-minutes: 5
+    outputs:
+      status: ${{ steps.gate.outputs.status }}
+      code: ${{ steps.gate.outputs.code }}
     steps:
       - name: Checkout only trusted base
         uses: actions/checkout@11bd71901bbe5b1630ceea73d27597364c9af683
@@ -19,6 +22,7 @@ jobs:
           ref: ${{ github.event.pull_request.base.sha }}
           persist-credentials: false
       - name: Review exact merge candidate as Git data
+        id: gate
         env:
           PR_NUMBER: ${{ github.event.pull_request.number }}
           BASE_SHA: ${{ github.event.pull_request.base.sha }}
@@ -33,4 +37,43 @@ jobs:
           git fetch --no-tags --depth=2 origin "refs/pull/$PR_NUMBER/merge"
           merge_sha="$(git rev-parse FETCH_HEAD)"
           test "$(git show -s --format=%P "$merge_sha")" = "$BASE_SHA $HEAD_SHA"
-          python3 -E -s scripts/trusted_submission.py --repo "$PWD" --base "$BASE_SHA" --head "$merge_sha"
+          rc=0
+          result="$(python3 -E -s scripts/trusted_submission.py --repo "$PWD" --base "$BASE_SHA" --head "$merge_sha")" || rc=$?
+          printf '%s\n' "$result"
+          if [[ -n "${GITHUB_OUTPUT:-}" ]]; then
+            printf '%s\n' "$result" | python3 -E -s -c 'import json,sys; rc=int(sys.argv[1]); d=json.loads(sys.stdin.readline()); status=d.get("status"); code=d.get("code",""); valid=(rc==0 and status in ("catalog-validated","maintainer-review") and code=="") or (rc==1 and status=="rejected" and code in tuple("TRUST%03d"%i for i in range(1,10))); print("status="+(status if valid else "unavailable")); print("code="+(code if valid else ""))' "$rc" >> "$GITHUB_OUTPUT"
+          fi
+          exit "$rc"
+  feedback:
+    needs: review
+    if: ${{ !cancelled() }}
+    runs-on: ubuntu-24.04
+    timeout-minutes: 5
+    permissions:
+      contents: read
+      pull-requests: write
+    steps:
+      - name: Checkout trusted base for feedback only
+        uses: actions/checkout@11bd71901bbe5b1630ceea73d27597364c9af683
+        with:
+          ref: ${{ github.event.pull_request.base.sha }}
+          persist-credentials: false
+      - name: Reconcile one managed contributor comment
+        env:
+          GITHUB_TOKEN: ${{ github.token }}
+          REPO: ${{ github.repository }}
+          PR_NUMBER: ${{ github.event.pull_request.number }}
+          BASE_SHA: ${{ github.event.pull_request.base.sha }}
+          HEAD_SHA: ${{ github.event.pull_request.head.sha }}
+          REVIEW_STATUS: ${{ needs.review.outputs.status }}
+          REVIEW_CODE: ${{ needs.review.outputs.code }}
+        shell: bash
+        run: |
+          set -euo pipefail
+          [[ "$BASE_SHA" =~ ^[0-9a-f]{40}$ ]]
+          test "$(git rev-parse HEAD)" = "$BASE_SHA"
+          case "$REVIEW_STATUS" in
+            catalog-validated|maintainer-review|rejected) ;;
+            *) REVIEW_STATUS=unavailable; REVIEW_CODE="" ;;
+          esac
+          python3 -E -s scripts/contributor_feedback.py --repo "$REPO" --number "$PR_NUMBER" --base "$BASE_SHA" --head "$HEAD_SHA" --status "$REVIEW_STATUS" --code "$REVIEW_CODE"
