@@ -1,0 +1,36 @@
+name: Trusted contributor review
+on:
+  pull_request_target:
+    branches: [main]
+    types: [opened, synchronize, reopened, edited, ready_for_review]
+permissions:
+  contents: read
+concurrency:
+  group: trusted-contributor-${{ github.event.pull_request.number }}
+  cancel-in-progress: true
+jobs:
+  review:
+    runs-on: ubuntu-24.04
+    timeout-minutes: 5
+    steps:
+      - name: Checkout only trusted base
+        uses: actions/checkout@11bd71901bbe5b1630ceea73d27597364c9af683
+        with:
+          ref: ${{ github.event.pull_request.base.sha }}
+          persist-credentials: false
+      - name: Review exact merge candidate as Git data
+        env:
+          PR_NUMBER: ${{ github.event.pull_request.number }}
+          BASE_SHA: ${{ github.event.pull_request.base.sha }}
+          HEAD_SHA: ${{ github.event.pull_request.head.sha }}
+        shell: bash
+        run: |
+          set -euo pipefail
+          [[ "$PR_NUMBER" =~ ^[1-9][0-9]*$ ]]
+          [[ "$BASE_SHA" =~ ^[0-9a-f]{40}$ && "$HEAD_SHA" =~ ^[0-9a-f]{40}$ ]]
+          test "$(git rev-parse HEAD)" = "$BASE_SHA"
+          # Fetch only the merge ref. Do not checkout or execute candidate code.
+          git fetch --no-tags --depth=2 origin "refs/pull/$PR_NUMBER/merge"
+          merge_sha="$(git rev-parse FETCH_HEAD)"
+          test "$(git show -s --format=%P "$merge_sha")" = "$BASE_SHA $HEAD_SHA"
+          python3 -E -s scripts/trusted_submission.py --repo "$PWD" --base "$BASE_SHA" --head "$merge_sha"
