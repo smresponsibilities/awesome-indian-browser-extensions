@@ -139,5 +139,122 @@ class FeedbackTests(unittest.TestCase):
         print("FEEDBACK_MOCK: idempotence, forged marker, pagination, stale identity, rate limits, recovery and no redirect verified")
 
 
+
+class LabelAPI(FakeAPI):
+    def __init__(self):
+        super().__init__()
+        self.definitions = {"help wanted": {"name": "help wanted", "description": "Maintainer label"}}
+        self.applied = {"help wanted"}
+        self.label_fail = None
+        self.ignore_add = False
+        self.stale_after_delete = False
+
+    def request(self, method, path, body=None):
+        from urllib.parse import unquote
+        if "/labels" not in path:
+            return super().request(method, path, body)
+        self.calls.append((method, path, body))
+        if self.label_fail == method:
+            raise f.Unavailable("Mock label API failure")
+        repo_endpoint = "/repos/example/catalog/labels"
+        issue_endpoint = "/repos/example/catalog/issues/7/labels"
+        if method == "GET":
+            endpoint, query = path.split("?")
+            page = int(query.split("page=")[-1])
+            rows = list(self.definitions.values()) if endpoint == repo_endpoint else [
+                self.definitions[name] for name in sorted(self.applied)]
+            return copy.deepcopy(rows[(page-1)*100:page*100])
+        if method == "POST" and path == repo_endpoint:
+            self.definitions[body["name"]] = copy.deepcopy(body)
+        elif method == "POST" and path == issue_endpoint:
+            if not self.ignore_add:
+                self.applied.update(body["labels"])
+        elif method == "DELETE" and path.startswith(issue_endpoint+"/"):
+            self.applied.remove(unquote(path.rsplit("/",1)[1]))
+            if self.stale_after_delete:
+                self.pr["head"]["sha"] = "c"*40
+        else:
+            raise AssertionError("Unexpected label API call")
+        return {}
+
+
+class LabelTests(unittest.TestCase):
+    def review(self, api, status="catalog-validated", code=""):
+        return f.reconcile(api, REPO, 7, BASE, HEAD, status, code, manage_labels=True)
+
+    def test_lifecycle_preserves_other_labels_and_comment(self):
+        api = LabelAPI()
+        for status, code in (("catalog-validated",""), ("rejected","TRUST009"),
+                             ("maintainer-review",""), ("unavailable",""), ("catalog-validated","")):
+            self.review(api,status,code)
+            self.assertEqual(api.applied, {"help wanted",f.LABELS[status][0]})
+            self.assertEqual(len(api.comments),1)
+            writes = len(api.writes())
+            self.assertEqual(self.review(api,status,code),"unchanged")
+            self.assertEqual(len(api.writes()),writes)
+        self.assertFalse(any(m=="DELETE" and "/issues/7/labels/" not in p for m,p,b in api.calls))
+
+    def test_unknown_status_and_code_are_unavailable(self):
+        api = LabelAPI()
+        for status, code in (("rejected","@unsafe"),("unknown","")):
+            self.review(api,status,code)
+            self.assertEqual(api.applied, {"help wanted",f.LABELS["unavailable"][0]})
+
+    def test_collision_does_not_overwrite_existing_labels(self):
+        api = LabelAPI()
+        name = f.LABELS["catalog-validated"][0]
+        api.definitions[name] = {"name":name,"description":"Unrelated label"}
+        with self.assertRaises(f.Unavailable):
+            self.review(api)
+        self.assertEqual(api.definitions[name]["description"],"Unrelated label")
+        self.assertEqual(api.applied,{"help wanted"})
+        self.assertFalse(any("/labels" in p for m,p,b in api.writes()))
+
+    def test_label_failure_recovers_without_duplicate_comment(self):
+        api = LabelAPI()
+        api.label_fail = "POST"
+        with self.assertRaises(f.Unavailable):
+            self.review(api)
+        self.assertEqual(len(api.comments),1)
+        api.label_fail = None
+        self.assertEqual(self.review(api),"unchanged")
+        self.assertEqual(len(api.comments),1)
+        self.assertEqual(api.applied,{"help wanted",f.LABELS["catalog-validated"][0]})
+
+    def test_stale_during_transition_stops_further_writes(self):
+        api = LabelAPI()
+        self.review(api)
+        api.stale_after_delete = True
+        self.assertEqual(self.review(api,"rejected","TRUST006"),"stale")
+        self.assertEqual(api.applied,{"help wanted"})
+        self.assertFalse(any(m=="POST" and b=={"labels":[f.LABELS["rejected"][0]]} for m,p,b in api.calls))
+
+    def test_silent_label_write_failure_not_reported_success(self):
+        api = LabelAPI()
+        api.ignore_add = True
+        with self.assertRaises(f.Unavailable):
+            self.review(api)
+        self.assertEqual(api.applied,{"help wanted"})
+        self.assertEqual(len(api.comments),1)
+
+    def test_paginated_labels_and_bound(self):
+        api = LabelAPI()
+        for i in range(105):
+            name = f"fixture-{i:04}"
+            api.definitions[name] = {"name":name,"description":"Unrelated"}
+            api.applied.add(name)
+        self.review(api)
+        self.assertEqual(len(api.applied),107)
+        self.assertTrue(all(f"fixture-{i:04}" in api.applied for i in range(105)))
+        for i in range(2000):
+            name = f"overflow-{i:04}"
+            api.definitions[name] = {"name":name,"description":"Unrelated"}
+        before = len(api.writes())
+        with self.assertRaises(f.Unavailable):
+            self.review(api)
+        self.assertEqual(len(api.writes()),before)
+        print("LABEL_MOCK: lifecycle, namespace collisions, partial failure recovery, stale head, silent writes and pagination verified")
+
+
 if __name__ == "__main__":
     unittest.main()

@@ -5,6 +5,7 @@ import os
 import re
 import urllib.error
 import urllib.request
+from urllib.parse import quote
 
 MARKER = "<!-- directory-trusted-review:v1 -->"
 BOT = "github-actions[bot]"
@@ -40,7 +41,7 @@ class API:
         self.opener = urllib.request.build_opener(NoRedirect())
 
     def request(self, method, path, body=None):
-        if method not in {"GET", "POST", "PATCH"} or not path.startswith("/repos/"):
+        if method not in {"GET", "POST", "PATCH", "DELETE"} or not path.startswith("/repos/"):
             raise Unavailable("Invalid API operation")
         req = urllib.request.Request("https://api.github.com" + path,
             data=None if body is None else json.dumps(body).encode("utf-8"),
@@ -54,6 +55,8 @@ class API:
                 raw = response.read(4 * 1024 * 1024 + 1)
                 if len(raw) > 4 * 1024 * 1024:
                     raise Unavailable("API response exceeds review limit")
+                if method == "DELETE" and not raw:
+                    return {}
                 return json.loads(raw)
         except urllib.error.HTTPError as exc:
             # Never echo API response bodies, retry writes, or infer eligibility.
@@ -80,7 +83,74 @@ def message(status, code, head):
                        "", "This report is not admission or merge approval."))
 
 
-def reconcile(api, repo, number, base, head, status, code=""):
+
+# Fixed advisory namespace. Labels never confer acceptance or merge permission.
+LABELS = {
+    "catalog-validated": ("directory-review: data checks passed", "1d76db"),
+    "rejected": ("directory-review: needs fixes", "d93f0b"),
+    "maintainer-review": ("directory-review: manual review", "fbca04"),
+    "unavailable": ("directory-review: unavailable", "c5def5"),
+}
+LABEL_DESCRIPTION = "Managed advisory directory review; not approval."
+
+
+def label_index(api, endpoint):
+    result = {}
+    for page in range(1, 21):
+        batch = api.request("GET", endpoint + "?per_page=100&page=" + str(page))
+        if not isinstance(batch, list) or len(batch) > 100:
+            raise Unavailable("Invalid label list")
+        for row in batch:
+            if not isinstance(row, dict) or not isinstance(row.get("name"), str):
+                raise Unavailable("Invalid label record")
+            key = row["name"].casefold()
+            if key in result:
+                raise Unavailable("Duplicate label record")
+            result[key] = row
+        if len(batch) < 100:
+            return result
+    raise Unavailable("Label pagination limit reached")
+
+
+def reconcile_labels(api, prefix, number, current, status, code):
+    if status not in LABELS or (status == "rejected" and code not in MESSAGES):
+        status = "unavailable"
+    desired, color = LABELS[status]
+    owned = {name for name, _ in LABELS.values()}
+    endpoint = prefix + "/issues/" + str(number) + "/labels"
+    definitions = label_index(api, prefix + "/labels")
+    applied = label_index(api, endpoint)
+    # Refuse to take over an existing label with a conflicting definition.
+    for name in owned:
+        for index in (definitions, applied):
+            row = index.get(name)
+            if row is not None and (row["name"] != name or row.get("description") != LABEL_DESCRIPTION):
+                raise Unavailable("Managed label namespace collision")
+    if not current():
+        return "stale"
+    if desired not in definitions:
+        if desired in applied:
+            raise Unavailable("Inconsistent label definition")
+        api.request("POST", prefix + "/labels",
+                    {"name": desired, "color": color, "description": LABEL_DESCRIPTION})
+    # Remove only explicitly owned advisory labels. Never replace the complete
+    # set, delete a repository label, or retry an ambiguous write automatically.
+    for name in sorted((owned & applied.keys()) - {desired}):
+        if not current():
+            return "stale"
+        api.request("DELETE", endpoint + "/" + quote(name, safe=""))
+    if desired not in applied:
+        if not current():
+            return "stale"
+        api.request("POST", endpoint, {"labels": [desired]})
+    if not current():
+        return "stale"
+    final = label_index(api, endpoint)
+    if (owned & final.keys()) != {desired} or final[desired].get("description") != LABEL_DESCRIPTION:
+        raise Unavailable("Managed label state could not be verified")
+    return "reconciled"
+
+def reconcile(api, repo, number, base, head, status, code="", manage_labels=False):
     if (not isinstance(repo, str) or not REPO.fullmatch(repo) or repo.split("/")[1] in (".", "..")
             or type(number) is not int or not 0 < number < 2**31):
         raise Unavailable("Invalid repository or PR identity")
@@ -124,14 +194,19 @@ def reconcile(api, repo, number, base, head, status, code=""):
     if len(owned) > 1:
         raise Unavailable("Multiple managed comments require maintainer review")
     if owned and owned[0]["body"] == desired:
-        return "unchanged"
-    if not current():
+        result = "unchanged"
+    else:
+        if not current():
+            return "stale"
+        if owned:
+            api.request("PATCH", prefix + "/issues/comments/" + str(owned[0]["id"]), {"body": desired})
+            result = "updated"
+        else:
+            api.request("POST", endpoint, {"body": desired})
+            result = "created"
+    if manage_labels and reconcile_labels(api, prefix, number, current, status, code) == "stale":
         return "stale"
-    if owned:
-        api.request("PATCH", prefix + "/issues/comments/" + str(owned[0]["id"]), {"body": desired})
-        return "updated"
-    api.request("POST", endpoint, {"body": desired})
-    return "created"
+    return result
 
 
 def main():
@@ -145,7 +220,7 @@ def main():
     a = p.parse_args()
     try:
         print(reconcile(API(os.environ.get("GITHUB_TOKEN")), a.repo, a.number,
-                        a.base, a.head, a.status, a.code))
+                        a.base, a.head, a.status, a.code, manage_labels=True))
     except Unavailable as exc:
         print("Contributor feedback unavailable: " + str(exc))
         raise SystemExit(1) from None

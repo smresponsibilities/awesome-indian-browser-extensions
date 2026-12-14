@@ -49,3 +49,9 @@ A missing merge ref or API failure can produce an unavailable result rather than
 ## Trust and limitations
 
 The trusted review reads immutable Git blobs using code from the base revision. The separate feedback job uses only the trusted base and bounded status/code outputs; it never checks out candidate code. The workflow is proposed on a draft branch and does not activate for live contributor PRs until installed on main. Local Git and mocked API tests are not proof of live GitHub comment delivery. Keep required checks, branch protection, review and publication decisions separate. No tests can establish all possible edge cases.
+
+## Managed advisory labels
+
+The feedback workflow manages only four labels: `directory-review: data checks passed`, `directory-review: needs fixes`, `directory-review: manual review` and `directory-review: unavailable`. It preserves unrelated labels and never replaces the entire label set. The fixed label description identifies the reserved namespace; conflicting existing definitions require maintainer review. Labels are advisory and do not confer admission or merge approval.
+
+The job verifies current PR identity before writes, stops on stale events, and verifies the final managed label state. GitHub comment and label writes are not atomic; an API failure can leave a partial update. Rerun against the current PR to reconcile it without duplicating the comment. No automatic write retries or repository-label deletions are performed. The pilot uses mocked API tests; live delivery still requires installation on main and post-merge acceptance.
