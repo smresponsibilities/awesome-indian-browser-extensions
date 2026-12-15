@@ -16,6 +16,19 @@ jobs:
       - uses: actions/checkout@11bd71901bbe5b1630ceea73d27597364c9af683
         with:
           persist-credentials: false
+      - name: Validate GitHub Actions workflow contracts
+        shell: bash
+        run: |
+          set -euo pipefail
+          work="$(mktemp -d "$RUNNER_TEMP/actionlint.XXXXXXXX")"
+          trap 'rm -rf -- "$work"' EXIT
+          curl --fail --silent --show-error --location --proto '=https' --proto-redir '=https' --max-time 60 \
+            'https://github.com/rhysd/actionlint/releases/download/v1.7.12/actionlint_1.7.12_linux_amd64.tar.gz' \
+            -o "$work/actionlint.tar.gz"
+          printf '%s  %s\n' '8aca8db96f1b94770f1b0d72b6dddcb1ebb8123cb3712530b08cc387b349a3d8' "$work/actionlint.tar.gz" | sha256sum --check --strict
+          tar -xzf "$work/actionlint.tar.gz" -C "$work" actionlint
+          "$work/actionlint" -version
+          "$work/actionlint" -shellcheck= -pyflakes= -no-color
       - name: Validate tracked documentation and JSON
         shell: bash
         run: |
