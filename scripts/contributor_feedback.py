@@ -67,9 +67,9 @@ class API:
             raise Unavailable("API request unavailable") from None
 
 
-def message(status, code, head):
-    if not SHA.fullmatch(head):
-        raise Unavailable("Invalid head identity")
+def message(status, code, head, base):
+    if not SHA.fullmatch(head) or not SHA.fullmatch(base):
+        raise Unavailable("Invalid review identity")
     if status == "catalog-validated":
         detail = "Data-only catalog checks passed. Maintainer approval and current merge-candidate CI remain required."
     elif status == "maintainer-review":
@@ -79,7 +79,7 @@ def message(status, code, head):
     else:
         detail = "The current merge candidate could not be verified. Retry checks or request maintainer review."
     return "\n".join((MARKER, "### Trusted contributor review",
-                       "Reviewed head: " + head, "", detail,
+                       "Reviewed head: " + head, "Reviewed base: " + base, "", detail,
                        "", "This report is not admission or merge approval."))
 
 
@@ -148,7 +148,7 @@ def reconcile_labels(api, prefix, number, current, status, code):
     final = label_index(api, endpoint)
     if (owned & final.keys()) != {desired} or final[desired].get("description") != LABEL_DESCRIPTION:
         raise Unavailable("Managed label state could not be verified")
-    return "reconciled"
+    return "reconciled" if current() else "stale"
 
 def reconcile(api, repo, number, base, head, status, code="", manage_labels=False):
     if (not isinstance(repo, str) or not REPO.fullmatch(repo) or repo.split("/")[1] in (".", "..")
@@ -168,7 +168,7 @@ def reconcile(api, repo, number, base, head, status, code="", manage_labels=Fals
             return False
     if not current():
         return "stale"
-    desired = message(status, code, head)
+    desired = message(status, code, head, base)
     owned = []
     endpoint = prefix + "/issues/" + str(number) + "/comments"
     for page in range(1, 21):
@@ -206,7 +206,7 @@ def reconcile(api, repo, number, base, head, status, code="", manage_labels=Fals
             result = "created"
     if manage_labels and reconcile_labels(api, prefix, number, current, status, code) == "stale":
         return "stale"
-    return result
+    return result if current() else "stale"
 
 
 def main():

@@ -118,11 +118,33 @@ class FeedbackTests(unittest.TestCase):
     def test_fixed_diagnostics_and_no_raw_input_echo(self):
         raw="@attacker <script> https://example.org"
         for code in f.MESSAGES:
-            msg=f.message("rejected",code,HEAD)
+            msg=f.message("rejected",code,HEAD,BASE)
             self.assertIn(code,msg)
             self.assertIn("not admission or merge approval",msg)
-        self.assertNotIn(raw,f.message("rejected",raw,HEAD))
-        self.assertNotIn(raw,f.message(raw,raw,HEAD))
+        self.assertNotIn(raw,f.message("rejected",raw,HEAD,BASE))
+        self.assertNotIn(raw,f.message(raw,raw,HEAD,BASE))
+
+
+    def test_same_head_new_base_updates_managed_comment(self):
+        api = FakeAPI()
+        self.assertEqual(self.run_review(api), "created")
+        self.assertIn("Reviewed base: " + BASE, api.comments[0]["body"])
+        new_base = "d"*40
+        api.pr["base"]["sha"] = new_base
+        self.assertEqual(self.run_review(api, base=new_base), "updated")
+        self.assertIn("Reviewed base: " + new_base, api.comments[0]["body"])
+        self.assertIn("Reviewed head: " + HEAD, api.comments[0]["body"])
+        self.assertEqual(len(api.comments), 1)
+        self.assertEqual(self.run_review(api, base=new_base), "unchanged")
+
+    def test_stale_unchanged_comment_not_reported_current(self):
+        api = FakeAPI()
+        self.run_review(api)
+        before = len(api.writes())
+        api.reads = 0
+        api.stale_on_second = True
+        self.assertEqual(self.run_review(api), "stale")
+        self.assertEqual(len(api.writes()), before)
 
     def test_http_error_classification_and_redirect_policy(self):
         api=f.API("fixture-token")

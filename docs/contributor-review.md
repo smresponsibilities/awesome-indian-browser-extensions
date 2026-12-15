@@ -34,7 +34,7 @@ On directories with a static preview, the generator also updates `docs/catalog.h
 | TRUST008 | No new entry | Add a documented entry or use maintenance review. |
 | TRUST009 | Generated output stale | Regenerate and commit generated files. |
 
-A missing merge ref or API failure can produce an unavailable result rather than a specific catalog error. HTTP 401, 403, 429 and temporary server errors are not eligibility decisions. Never share credentials to unblock review. A feedback comment identifies the reviewed head; check the current base, head and Checks tab before relying on it. Bot comments are advisory and may fail independently of catalog validation.
+A missing merge ref or API failure can produce an unavailable result rather than a specific catalog error. HTTP 401, 403, 429 and temporary server errors are not eligibility decisions. Never share credentials to unblock review. A feedback comment identifies both the reviewed base and head; compare both identities with the current PR and Checks tab before relying on it. Bot comments are advisory and may fail independently of catalog validation.
 
 ## Maintainer merge gate
 
@@ -55,3 +55,5 @@ The trusted review reads immutable Git blobs using code from the base revision. 
 The feedback workflow manages only four labels: `directory-review: data checks passed`, `directory-review: needs fixes`, `directory-review: manual review` and `directory-review: unavailable`. It preserves unrelated labels and never replaces the entire label set. The fixed label description identifies the reserved namespace; conflicting existing definitions require maintainer review. Labels are advisory and do not confer admission or merge approval.
 
 The job verifies current PR identity before writes, stops on stale events, and verifies the final managed label state. GitHub comment and label writes are not atomic; an API failure can leave a partial update. Rerun against the current PR to reconcile it without duplicating the comment. No automatic write retries or repository-label deletions are performed. The pilot uses mocked API tests; live delivery still requires installation on main and post-merge acceptance.
+
+A main-branch change can invalidate earlier advisory feedback even when the contributor head is unchanged. The comment records both revisions; a label alone cannot establish freshness. Re-run the review on the current merge candidate and check both revisions before relying on its result. No base-push refresh is currently configured.
