@@ -21,7 +21,7 @@ concurrency:
   cancel-in-progress: true
 jobs:
   review:
-    if: ${{ github.event_name == 'pull_request_target' || github.ref == 'refs/heads/main' }}
+    if: ${{ github.ref == 'refs/heads/main' && ((github.event_name == 'pull_request_target' && github.event.pull_request.base.sha == github.sha && !inputs.base_sha) || ((github.event_name == 'push' || github.event_name == 'workflow_dispatch') && inputs.base_sha == github.sha)) }}
     permissions:
       contents: read
     runs-on: ubuntu-24.04
@@ -33,7 +33,7 @@ jobs:
       - name: Checkout only trusted base
         uses: actions/checkout@11bd71901bbe5b1630ceea73d27597364c9af683
         with:
-          ref: ${{ inputs.base_sha || github.event.pull_request.base.sha }}
+          ref: ${{ github.sha }}
           persist-credentials: false
       - name: Review exact merge candidate as Git data
         id: gate
@@ -60,7 +60,7 @@ jobs:
           exit "$rc"
   feedback:
     needs: review
-    if: ${{ !cancelled() && (github.event_name == 'pull_request_target' || github.ref == 'refs/heads/main') }}
+    if: ${{ !cancelled() && (github.ref == 'refs/heads/main' && ((github.event_name == 'pull_request_target' && github.event.pull_request.base.sha == github.sha && !inputs.base_sha) || ((github.event_name == 'push' || github.event_name == 'workflow_dispatch') && inputs.base_sha == github.sha))) }}
     runs-on: ubuntu-24.04
     timeout-minutes: 5
     permissions:
@@ -70,7 +70,7 @@ jobs:
       - name: Checkout trusted base for feedback only
         uses: actions/checkout@11bd71901bbe5b1630ceea73d27597364c9af683
         with:
-          ref: ${{ inputs.base_sha || github.event.pull_request.base.sha }}
+          ref: ${{ github.sha }}
           persist-credentials: false
       - name: Reconcile managed contributor comment and labels
         env:

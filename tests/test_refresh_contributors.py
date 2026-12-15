@@ -85,5 +85,20 @@ class RefreshTests(unittest.TestCase):
         print("REFRESH_MOCK: bounded discovery, stale main, fixed matrix and separate write permissions verified")
 
 
+    def test_checkout_anchored_to_trusted_event_revision(self):
+        text = (ROOT / ".github/workflows/trusted-contributor.yml").read_text()
+        review, feedback = text.split("\n  feedback:\n")
+        for job in (review, feedback):
+            self.assertIn("ref: ${{ github.sha }}", job)
+            self.assertNotIn("ref: ${{ inputs.", job)
+            self.assertIn("github.ref == 'refs/heads/main'", job)
+            self.assertIn("github.event.pull_request.base.sha == github.sha", job)
+            self.assertIn("!inputs.base_sha", job)
+            self.assertIn("inputs.base_sha == github.sha", job)
+            self.assertIn("github.event_name == 'push'", job)
+            self.assertIn("github.event_name == 'workflow_dispatch'", job)
+            self.assertIn('test "$(git rev-parse HEAD)" = "$BASE_SHA"', job)
+
+
 if __name__ == "__main__":
     unittest.main()
