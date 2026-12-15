@@ -3,13 +3,27 @@ on:
   pull_request_target:
     branches: [main]
     types: [opened, synchronize, reopened, edited, ready_for_review]
+  workflow_call:
+    inputs:
+      pr_number:
+        type: number
+        required: true
+      base_sha:
+        type: string
+        required: true
+      head_sha:
+        type: string
+        required: true
 permissions:
   contents: read
 concurrency:
-  group: trusted-contributor-${{ github.event.pull_request.number }}
+  group: trusted-contributor-${{ inputs.pr_number || github.event.pull_request.number }}
   cancel-in-progress: true
 jobs:
   review:
+    if: ${{ github.event_name == 'pull_request_target' || github.ref == 'refs/heads/main' }}
+    permissions:
+      contents: read
     runs-on: ubuntu-24.04
     timeout-minutes: 5
     outputs:
@@ -19,14 +33,14 @@ jobs:
       - name: Checkout only trusted base
         uses: actions/checkout@11bd71901bbe5b1630ceea73d27597364c9af683
         with:
-          ref: ${{ github.event.pull_request.base.sha }}
+          ref: ${{ inputs.base_sha || github.event.pull_request.base.sha }}
           persist-credentials: false
       - name: Review exact merge candidate as Git data
         id: gate
         env:
-          PR_NUMBER: ${{ github.event.pull_request.number }}
-          BASE_SHA: ${{ github.event.pull_request.base.sha }}
-          HEAD_SHA: ${{ github.event.pull_request.head.sha }}
+          PR_NUMBER: ${{ inputs.pr_number || github.event.pull_request.number }}
+          BASE_SHA: ${{ inputs.base_sha || github.event.pull_request.base.sha }}
+          HEAD_SHA: ${{ inputs.head_sha || github.event.pull_request.head.sha }}
         shell: bash
         run: |
           set -euo pipefail
@@ -46,7 +60,7 @@ jobs:
           exit "$rc"
   feedback:
     needs: review
-    if: ${{ !cancelled() }}
+    if: ${{ !cancelled() && (github.event_name == 'pull_request_target' || github.ref == 'refs/heads/main') }}
     runs-on: ubuntu-24.04
     timeout-minutes: 5
     permissions:
@@ -56,15 +70,15 @@ jobs:
       - name: Checkout trusted base for feedback only
         uses: actions/checkout@11bd71901bbe5b1630ceea73d27597364c9af683
         with:
-          ref: ${{ github.event.pull_request.base.sha }}
+          ref: ${{ inputs.base_sha || github.event.pull_request.base.sha }}
           persist-credentials: false
-      - name: Reconcile one managed contributor comment
+      - name: Reconcile managed contributor comment and labels
         env:
           GITHUB_TOKEN: ${{ github.token }}
           REPO: ${{ github.repository }}
-          PR_NUMBER: ${{ github.event.pull_request.number }}
-          BASE_SHA: ${{ github.event.pull_request.base.sha }}
-          HEAD_SHA: ${{ github.event.pull_request.head.sha }}
+          PR_NUMBER: ${{ inputs.pr_number || github.event.pull_request.number }}
+          BASE_SHA: ${{ inputs.base_sha || github.event.pull_request.base.sha }}
+          HEAD_SHA: ${{ inputs.head_sha || github.event.pull_request.head.sha }}
           REVIEW_STATUS: ${{ needs.review.outputs.status }}
           REVIEW_CODE: ${{ needs.review.outputs.code }}
         shell: bash

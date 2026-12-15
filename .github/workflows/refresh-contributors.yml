@@ -1,0 +1,47 @@
+name: Refresh contributor review
+on:
+  push:
+    branches: [main]
+  workflow_dispatch:
+permissions: {}
+concurrency:
+  group: contributor-refresh-main
+  cancel-in-progress: true
+jobs:
+  discover:
+    if: ${{ github.ref == 'refs/heads/main' }}
+    runs-on: ubuntu-24.04
+    timeout-minutes: 3
+    permissions:
+      contents: read
+      pull-requests: read
+    outputs:
+      matrix: ${{ steps.discover.outputs.matrix }}
+      count: ${{ steps.discover.outputs.count }}
+    steps:
+      - uses: actions/checkout@11bd71901bbe5b1630ceea73d27597364c9af683
+        with:
+          ref: ${{ github.sha }}
+          persist-credentials: false
+      - name: Discover bounded current PR identities
+        id: discover
+        env:
+          GITHUB_TOKEN: ${{ github.token }}
+          REPO: ${{ github.repository }}
+          BASE_SHA: ${{ github.sha }}
+        run: python3 -E -s scripts/refresh_contributors.py
+  refresh:
+    needs: discover
+    if: ${{ github.ref == 'refs/heads/main' && needs.discover.outputs.count != '0' }}
+    strategy:
+      fail-fast: false
+      max-parallel: 4
+      matrix: ${{ fromJSON(needs.discover.outputs.matrix) }}
+    permissions:
+      contents: read
+      pull-requests: write
+    uses: ./.github/workflows/trusted-contributor.yml
+    with:
+      pr_number: ${{ matrix.number }}
+      base_sha: ${{ matrix.base }}
+      head_sha: ${{ matrix.head }}
