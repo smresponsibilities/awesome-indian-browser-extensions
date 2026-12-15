@@ -1,0 +1,16 @@
+name: Report a broken link
+description: Report a link for manual review
+body:
+  - type: input
+    id: reference
+    attributes:
+      label: Public reference or listing ID
+    validations:
+      required: true
+  - type: textarea
+    id: evidence
+    attributes:
+      label: Evidence and requested action
+      description: Use public evidence only. Never share credentials, private contact details or sensitive information.
+    validations:
+      required: true

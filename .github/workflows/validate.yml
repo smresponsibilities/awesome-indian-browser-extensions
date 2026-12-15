@@ -1,0 +1,135 @@
+name: Directory bootstrap validation
+on:
+  pull_request:
+  push:
+    branches: [main, 'review/**']
+permissions:
+  contents: read
+concurrency:
+  group: directory-bootstrap-${{ github.event_name }}-${{ github.ref }}
+  cancel-in-progress: true
+jobs:
+  validate:
+    runs-on: ubuntu-24.04
+    timeout-minutes: 8
+    steps:
+      - uses: actions/checkout@11bd71901bbe5b1630ceea73d27597364c9af683
+        with:
+          persist-credentials: false
+      - name: Validate GitHub Actions workflow contracts
+        shell: bash
+        run: |
+          set -euo pipefail
+          work="$(mktemp -d "$RUNNER_TEMP/actionlint.XXXXXXXX")"
+          trap 'rm -rf -- "$work"' EXIT
+          curl --fail --silent --show-error --location --proto '=https' --proto-redir '=https' --max-time 60 \
+            'https://github.com/rhysd/actionlint/releases/download/v1.7.12/actionlint_1.7.12_linux_amd64.tar.gz' \
+            -o "$work/actionlint.tar.gz"
+          printf '%s  %s\n' '8aca8db96f1b94770f1b0d72b6dddcb1ebb8123cb3712530b08cc387b349a3d8' "$work/actionlint.tar.gz" | sha256sum --check --strict
+          tar -xzf "$work/actionlint.tar.gz" -C "$work" actionlint
+          "$work/actionlint" -version
+          "$work/actionlint" -shellcheck= -pyflakes= -no-color
+      - name: Validate tracked documentation and JSON
+        shell: bash
+        run: |
+          python3 - <<'PY'
+          import json
+          import subprocess
+          from pathlib import Path
+
+          def unique_keys(pairs):
+              result = {}
+              for key, value in pairs:
+                  if key in result:
+                      raise ValueError(f"Duplicate JSON key: {key}")
+                  result[key] = value
+              return result
+
+          def reject_constant(value):
+              raise ValueError(f"Nonstandard JSON constant: {value}")
+
+          def parse_json(text):
+              return json.loads(text, object_pairs_hook=unique_keys,
+                                parse_constant=reject_constant)
+
+          # Regression fixtures: prove failures are not silently accepted.
+          if parse_json('{"items": []}') != {"items": []}:
+              raise SystemExit("Valid JSON fixture failed")
+          for invalid in ('{"a": 1, "a": 2}', '{"a": NaN}', '{"a":'):
+              try:
+                  parse_json(invalid)
+              except ValueError:
+                  continue
+              raise SystemExit("Invalid JSON fixture accepted")
+
+          tracked = [Path(p.decode("utf-8")) for p in
+                     subprocess.check_output(["git", "ls-files", "-z"]).split(b"\0") if p]
+          for required in (Path("README.md"), Path("docs/IMPLEMENTATION_REVIEW.md")):
+              if required not in tracked or not required.is_file() or required.is_symlink():
+                  raise SystemExit(f"Missing or unsafe required document: {required}")
+              if not required.read_text(encoding="utf-8").strip():
+                  raise SystemExit(f"Empty required document: {required}")
+
+          checked = 0
+          for path in tracked:
+              if path.suffix.lower() not in (".md", ".json"):
+                  continue
+              if path.is_symlink() or not path.is_file():
+                  raise SystemExit(f"Unsafe tracked document: {path}")
+              text = path.read_text(encoding="utf-8")
+              if "\x00" in text:
+                  raise SystemExit(f"NUL in tracked document: {path}")
+              if path.suffix.lower() == ".json":
+                  parse_json(text)
+              checked += 1
+          print(f"Validated {checked} tracked documents; 4 JSON fixtures passed.")
+          if Path("data/entries.json") not in tracked:
+              print("::notice::Bootstrap only: no catalog yet. No entry qualification, link or launch-readiness claim.")
+          else:
+              for required in ("data/schema.json", "scripts/validate.py",
+                               "scripts/generate.py"):
+                  if Path(required) not in tracked:
+                      raise SystemExit(f"Catalog present without required validation component: {required}")
+              if not any(p.parts[0] == "tests" and p.name.startswith("test_")
+                         and p.suffix == ".py" for p in tracked):
+                  raise SystemExit("Catalog present without regression tests")
+          PY
+      - name: Validate catalog when implemented
+        shell: bash
+        run: |
+          if test -f data/entries.json; then
+            python3 scripts/validate.py
+            python3 scripts/generate.py --check
+            python3 -m unittest discover -s tests -v
+          else
+            echo "Catalog checks not applicable until substantive implementation is approved."
+          fi
+      - name: Provision multilingual browser test fonts
+        shell: bash
+        run: |
+          sudo apt-get update -qq
+          sudo apt-get install -y --no-install-recommends fonts-noto-core
+          dpkg-query -W fonts-noto-core
+          fc-match ':lang=hi'
+      - name: Browser smoke with preinstalled Chrome
+        shell: bash
+        env:
+          BROWSER_ARTIFACTS: ${{ runner.temp }}/catalog-browser-evidence
+        run: |
+          set -o pipefail
+          python3 -m venv "$RUNNER_TEMP/catalog-browser-venv"
+          "$RUNNER_TEMP/catalog-browser-venv/bin/python" -m pip install --no-deps --only-binary=:all: -r tests/requirements-browser.txt
+          "$RUNNER_TEMP/catalog-browser-venv/bin/python" -m pip check
+          export CHROME_BIN="$(command -v google-chrome)"
+          test -x "$CHROME_BIN"
+          "$CHROME_BIN" --version
+          mkdir -p "$BROWSER_ARTIFACTS"
+          "$RUNNER_TEMP/catalog-browser-venv/bin/python" scripts/browser_smoke.py 2>&1 | tee "$BROWSER_ARTIFACTS/browser-tests.txt"
+      - name: Upload synthetic browser evidence
+        if: always()
+        uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9
+        with:
+          name: catalog-browser-evidence
+          path: ${{ runner.temp }}/catalog-browser-evidence
+          retention-days: 7
+          if-no-files-found: warn

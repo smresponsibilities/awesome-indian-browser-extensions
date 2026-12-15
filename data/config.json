@@ -1,0 +1,28 @@
+{
+  "title": "Indian Browser Extensions",
+  "purpose": "Source-backed browser extension discovery; standalone launch under review.",
+  "kind": "extensions",
+  "categories": [
+    "Productivity",
+    "Developer tools",
+    "Accessibility",
+    "Privacy and security",
+    "Media",
+    "Other utilities"
+  ],
+  "metadata_fields": [
+    "affiliation_evidence",
+    "browsers",
+    "distribution",
+    "version",
+    "license",
+    "source_artifact_relationship",
+    "permissions",
+    "host_access",
+    "privacy_policy",
+    "maintenance",
+    "limitations",
+    "evidence_class"
+  ],
+  "launch_gate": "20 verified leads feasibility gate; no standalone launch without approval"
+}
