@@ -7,6 +7,18 @@ on:
     - cron: '29 3 * * 2'
     - cron: '35 4 1 * *'
   workflow_dispatch:
+    inputs:
+      mode:
+        description: Read-only audit scope
+        type: choice
+        options: [daily, weekly, monthly]
+        default: daily
+  workflow_call:
+    inputs:
+      mode:
+        description: Read-only audit scope
+        type: string
+        default: daily
 permissions:
   contents: read
   issues: read
@@ -31,17 +43,19 @@ jobs:
         if: github.ref == 'refs/heads/main'
         with:
           path: ${{ runner.temp }}/directory-maintenance-cache
-          key: directory-maintenance-v1-${{ github.run_id }}-${{ github.run_attempt }}
-          restore-keys: directory-maintenance-v1-
+          key: directory-maintenance-v2-${{ github.run_id }}-${{ github.run_attempt }}
+          restore-keys: directory-maintenance-v2-
       - name: Run read-only maintenance
         env:
           GITHUB_TOKEN: ${{ github.token }}
           EVENT: ${{ github.event_name }}
           SCHEDULE: ${{ github.event.schedule }}
+          REQUESTED_MODE: ${{ inputs.mode }}
         shell: bash
         run: |
           set -euo pipefail
           mode=daily
+          case "$REQUESTED_MODE" in daily|weekly|monthly) mode="$REQUESTED_MODE" ;; esac
           case "$SCHEDULE" in
             '29 3 * * 2') mode=weekly ;;
             '35 4 1 * *') mode=monthly ;;
@@ -51,10 +65,43 @@ jobs:
           python3 scripts/autonomous_maintenance.py --mode "$mode" "${args[@]}" \
             --cache "$RUNNER_TEMP/directory-maintenance-cache/state.json" \
             --output "$RUNNER_TEMP/directory-maintenance-report.json"
+          python3 scripts/maintenance_publish.py --report "$RUNNER_TEMP/directory-maintenance-report.json" --mode stars
+          python3 scripts/maintenance_publish.py --report "$RUNNER_TEMP/directory-maintenance-report.json" --mode review
+          git diff --exit-code
+      - name: Live API smoke on trusted feature push (read-only)
+        if: github.event_name == 'push'
+        env:
+          GITHUB_TOKEN: ${{ github.token }}
+        run: |
+          python3 scripts/autonomous_maintenance.py --mode daily --probe --cache "$RUNNER_TEMP/maintenance-live-cache.json" --output "$RUNNER_TEMP/maintenance-live-report.json"
           git diff --exit-code
       - uses: actions/upload-artifact@ea165f8d65b6e75b540449e92b4886f43607fa02
+        if: always()
         with:
           name: maintenance-report
-          path: ${{ runner.temp }}/directory-maintenance-report.json
+          path: |
+            ${{ runner.temp }}/directory-maintenance-report.json
+            ${{ runner.temp }}/maintenance-live-report.json
           retention-days: 30
           if-no-files-found: error
+  publish-review:
+    needs: audit
+    if: github.event_name == 'schedule' && github.ref == 'refs/heads/main' && github.repository_owner == 'smresponsibilities'
+    permissions:
+      contents: write
+      pull-requests: write
+    runs-on: ubuntu-24.04
+    timeout-minutes: 10
+    steps:
+      - uses: actions/checkout@11bd71901bbe5b1630ceea73d27597364c9af683
+        with:
+          ref: ${{ github.sha }}
+          fetch-depth: 0
+      - uses: actions/download-artifact@d3f86a106a0bac45b974a628896c90dbdf5c8093
+        with:
+          name: maintenance-report
+          path: ${{ runner.temp }}/maintenance-report
+      - name: Reconcile one review-only PR
+        env:
+          GH_TOKEN: ${{ github.token }}
+        run: python3 scripts/maintenance_review_pr.py --report "$RUNNER_TEMP/maintenance-report/directory-maintenance-report.json"

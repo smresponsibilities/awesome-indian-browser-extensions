@@ -1,6 +1,5 @@
 """Read-only directory maintenance. No admission, outreach or catalog writes."""
 import argparse
-import copy
 import hashlib
 import http.client
 import json
@@ -16,6 +15,7 @@ from datetime import datetime
 from check_links import public_endpoint, PinnedHTTPS
 from validate import ROOT, load, validate
 from review_freshness import review
+from maintenance_adapters import adapter, parse_metadata
 
 REPO = re.compile(r"[A-Za-z0-9][A-Za-z0-9-]*/[A-Za-z0-9_.-]+")
 MAX_BODY = 1024 * 1024
@@ -24,7 +24,10 @@ MAX_SOURCES = 50
 
 
 def repo_key(url):
-    p = urlsplit(url)
+    try:
+        p = urlsplit(url)
+    except (ValueError, TypeError):
+        return None
     parts = p.path.strip("/").split("/")
     if p.scheme != "https" or p.netloc.lower() != "github.com" or len(parts) != 2:
         return None
@@ -40,11 +43,11 @@ def entries_urls(entry):
             if isinstance(u, str) and u.startswith("https://")}
 
 
-def rotate(items, limit, today):
+def rotate(items, limit, today, cadence=1):
     items = sorted(set(items))
     if len(items) <= limit:
         return items
-    start = (today.toordinal() * limit) % len(items)
+    start = ((today.toordinal() // cadence) * limit) % len(items)
     return (items[start:] + items[:start])[:limit]
 
 
@@ -88,11 +91,12 @@ class Monitor:
         self.cache = cache
         self.token = token
         self.fetch = fetch
+        self.api_blocked = False
 
-    def get(self, url, api=False):
-        if api and (urlsplit(url).netloc != "api.github.com" or not self.token):
+    def get(self, url, api=False, adapter_kind=None):
+        if api and (urlsplit(url).netloc != "api.github.com" or not self.token or self.api_blocked):
             return {"state": "unavailable"}, None
-        key = hashlib.sha256(url.encode()).hexdigest()
+        key = hashlib.sha256((url + ("|" + adapter_kind if adapter_kind else "")).encode()).hexdigest()
         old = self.cache.get(key, {})
         headers = {"User-Agent": "DirectoryMaintenance/1.0", "Accept-Encoding": "identity"}
         if api:
@@ -104,7 +108,10 @@ class Monitor:
             headers["If-None-Match"] = old["etag"]
         status, etag, body = self.fetch(url, headers)
         if status == 304 and "digest" in old:
-            return {"state": "unchanged", "http": 304}, old.get("value")
+            return {"state": "changed-review" if old.get("pending") else "unchanged",
+                    "http": 304, "digest": old["digest"]}, old.get("value")
+        if api and status in (403, 429):
+            self.api_blocked = True
         if status != 200 or body is None:
             state = ("redirect-review" if status in (301, 302, 303, 307, 308)
                      else "possible-missing" if status in (404, 410)
@@ -131,8 +138,17 @@ class Monitor:
                     value["license"] = (raw.get("license") or {}).get("spdx_id")
             except (ValueError, TypeError, KeyError, AttributeError):
                 return {"state": "unavailable", "http": status}, None
-        self.cache[key] = {"digest": digest, "etag": etag, "value": value}
-        return {"state": state, "http": status}, value
+        if adapter_kind:
+            try:
+                value = parse_metadata(adapter_kind, json.loads(body))
+                digest = hashlib.sha256(json.dumps(value, sort_keys=True).encode()).hexdigest()
+                state = "baseline" if not old.get("digest") else (
+                    "unchanged" if old["digest"] == digest else "changed-review")
+            except (ValueError, TypeError, KeyError, AttributeError):
+                return {"state": "unavailable", "http": status}, None
+        pending = (not api and (state == "changed-review" or bool(old.get("pending"))))
+        self.cache[key] = {"digest": digest, "etag": etag, "value": value, "pending": pending}
+        return {"state": "changed-review" if pending else state, "http": status, "digest": digest}, value
 
     def api(self, path):
         return self.get("https://api.github.com" + path, api=True)
@@ -168,6 +184,7 @@ def build_report(entries, candidates, config, monitor, today, mode, own_repo):
             if isinstance(u, str) and repo_key(u):
                 keys.add(repo_key(u))
     observations, releases, proposals, consent, sources, discovery = {}, {}, [], {}, {}, []
+    registries = {}
     for key in rotate(keys, MAX_REPOS, today):
         result, info = monitor.api("/repos/" + key)
         observations[key] = dict(result, metadata=info)
@@ -195,8 +212,12 @@ def build_report(entries, candidates, config, monitor, today, mode, own_repo):
             r, issue = monitor.api("/repos/" + own_repo + "/issues/" + number)
             consent[number] = dict(r, metadata=issue, decision="manual-review-only")
     if mode in ("weekly", "monthly"):
-        for url in rotate(urls, MAX_SOURCES, today):
+        for url in rotate(urls, MAX_SOURCES, today, cadence=7):
             sources[url], _ = monitor.get(url)
+        endpoints = {item for url in urls if (item := adapter(url))}
+        for kind, endpoint in rotate(endpoints, 30, today, cadence=7):
+            r, data = monitor.get(endpoint, adapter_kind=kind)
+            registries[endpoint] = dict(r, kind=kind, metadata=data)
         if config.get("kind") == "underrated":
             query = urlencode({"q": "topic:india stars:0..99 archived:false fork:false",
                                "sort": "updated", "per_page": 30})
@@ -213,7 +234,7 @@ def build_report(entries, candidates, config, monitor, today, mode, own_repo):
             "repository_total": len(keys), "source_total": len(urls),
             "repositories": observations, "releases": releases,
             "objective_proposals": proposals, "consent_issue_activity": consent,
-            "sources": sources, "discovery": discovery,
+            "sources": sources, "registries": registries, "discovery": discovery,
             "stale_evidence": review(entries, today)}
 
 
@@ -223,6 +244,7 @@ def main():
     parser.add_argument("--cache", type=Path, required=True)
     parser.add_argument("--output", type=Path, required=True)
     parser.add_argument("--offline", action="store_true")
+    parser.add_argument("--probe", action="store_true")
     args = parser.parse_args()
     entries, candidates, config = (load(n) for n in ("entries.json", "candidates.json", "config.json"))
     validate(entries, config)
@@ -237,12 +259,32 @@ def main():
     report = build_report(entries, candidates, config, monitor,
                           datetime.now(ZoneInfo("Asia/Kolkata")).date(), args.mode,
                           os.getenv("GITHUB_REPOSITORY", ""))
+    if args.probe:
+        report["live_probes"] = {}
+        result, data = monitor.api("/repos/octocat/Hello-World")
+        report["live_probes"]["github"] = dict(result, metadata=data)
+        for kind, url in (
+            ("npm", "https://registry.npmjs.org/is-number/latest"),
+            ("pypi", "https://pypi.org/pypi/idna/json"),
+            ("crates", "https://crates.io/api/v1/crates/itoa"),
+            ("formula", "https://formulae.brew.sh/api/formula/hello.json"),
+            ("amo", "https://addons.mozilla.org/api/v5/addons/addon/ublock-origin/"),
+            ("ha-manifest", "https://raw.githubusercontent.com/home-assistant/core/dev/homeassistant/components/demo/manifest.json"),
+        ):
+            result, data = monitor.get(url, adapter_kind=kind)
+            report["live_probes"][kind] = dict(result, metadata=data)
+        for kind, result in report["live_probes"].items():
+            print("Live probe", kind, result["state"], result.get("http"))
+    report["catalog_sha256"] = hashlib.sha256((ROOT / "data/entries.json").read_bytes()).hexdigest()
+    report["base_sha"] = os.getenv("GITHUB_SHA", "")
     args.output.parent.mkdir(parents=True, exist_ok=True)
     args.output.write_text(json.dumps(report, indent=2, sort_keys=True) + "\n", encoding="utf-8")
     if not args.offline:
         args.cache.parent.mkdir(parents=True, exist_ok=True)
         args.cache.write_text(json.dumps(cache, sort_keys=True), encoding="utf-8")
     print("Maintenance report generated; catalog and editorial decisions unchanged.")
+    if args.probe and any(not x.get("metadata") for x in report["live_probes"].values()):
+        raise SystemExit("One or more public endpoint probes unavailable; inspect artifact")
 
 
 if __name__ == "__main__":
