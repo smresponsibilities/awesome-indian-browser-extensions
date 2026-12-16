@@ -52,7 +52,7 @@ def review_records(entries, report):
     def add(kind, subject, value):
         row = {"type": kind, "subject": subject, "observation": value,
                "decision": "requires-human-review"}
-        key = hashlib.sha256(json.dumps(row, sort_keys=True, ensure_ascii=True).encode()).hexdigest()
+        key = observation_id(row)
         records[key] = row
 
     for key, row in report.get("repositories", {}).items():
@@ -116,19 +116,51 @@ def review_records(entries, report):
     return records
 
 
-def merge_ledger(old, new):
-    if not isinstance(old, dict) or len(old) > 5000:
+MAX_LEDGER_BYTES = 8 * 1024 * 1024
+MAX_LEDGER_RECORDS = 5000
+
+
+def observation_id(row):
+    return hashlib.sha256(json.dumps(row, sort_keys=True, ensure_ascii=True,
+                                     allow_nan=False).encode()).hexdigest()
+
+
+def validate_ledger(rows):
+    if not isinstance(rows, dict) or len(rows) > MAX_LEDGER_RECORDS:
         raise ValueError("Invalid ledger; maintainer review required")
-    for key, value in old.items():
-        if not re.fullmatch(r"[0-9a-f]{64}", key) or not isinstance(value, dict):
-            raise ValueError("Invalid ledger entry")
+    for key, value in rows.items():
+        if (not isinstance(key, str) or not re.fullmatch(r"[0-9a-f]{64}", key)
+                or not isinstance(value, dict)
+                or set(value) != {"type", "subject", "observation", "decision"}
+                or value.get("decision") != "requires-human-review"
+                or not isinstance(value.get("type"), str)
+                or not isinstance(value.get("subject"), str)
+                or not value["type"] or len(value["type"]) > 100
+                or not value["subject"] or len(value["subject"]) > 4096
+                or key != observation_id(value)):
+            raise ValueError("Invalid ledger entry or observation identity")
+    return rows
+
+
+def encode_ledger(rows):
+    validate_ledger(rows)
+    text = json.dumps(rows, indent=2, sort_keys=True, ensure_ascii=True, allow_nan=False) + "\n"
+    if len(text.encode("utf-8")) > MAX_LEDGER_BYTES:
+        raise ValueError("Review ledger byte limit; archive with maintainer approval")
+    return text
+
+
+def merge_ledger(old, new):
+    validate_ledger(old)
+    validate_ledger(new)
     result = dict(old)
     for key, value in new.items():
         if key in result and result[key] != value:
             raise ValueError("Observation identity collision")
         result[key] = value
-    if len(result) > 5000:
+    if len(result) > MAX_LEDGER_RECORDS:
         raise ValueError("Review ledger full; archive with maintainer approval")
+    encode_ledger(result)
     return result
 
 
@@ -154,7 +186,7 @@ def main():
         prior = json.loads(LEDGER.read_text()) if LEDGER.exists() else {}
         updated = merge_ledger(prior, review_records(entries, report))
         if args.output:
-            args.output.write_text(json.dumps(updated, indent=2, sort_keys=True, ensure_ascii=True) + "\n")
+            args.output.write_text(encode_ledger(updated), encoding="utf-8")
         print("New review observations:", len(updated) - len(prior))
 
 

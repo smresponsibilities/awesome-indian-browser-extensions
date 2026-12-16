@@ -117,3 +117,53 @@ class PublicationGitTests(unittest.TestCase):
         with self.assertRaisesRegex(ValueError, "Main advanced"):
             publisher.publish(self.report)
         self.assertEqual(self.creates, 0)
+
+
+    def test_main_advance_preserves_unrelated_editorial_changes(self):
+        self.make_report("one")
+        publisher.publish(self.report)
+        first = self.branch_head()
+        self.git("checkout", "main")
+        (self.work / "README.md").write_text("editorial change\n")
+        self.git("add", "README.md")
+        self.git("commit", "-m", "editorial update")
+        self.git("push", "origin", "main")
+        self.base = self.git("rev-parse", "HEAD")
+        with patch.dict(os.environ, {"GITHUB_SHA": self.base}):
+            self.make_report("two")
+            publisher.publish(self.report)
+        self.assertNotEqual(self.branch_head(), first)
+        self.assertEqual(self.run_git(self.remote, "show", self.branch_head() + ":README.md"),
+                         "editorial change")
+        self.assertEqual(self.run_git(self.remote, "diff", "--name-only", self.base, self.branch_head()),
+                         publisher.LEDGER)
+        self.assertEqual(self.creates, 1)
+
+    def test_retry_after_pr_creation_failure(self):
+        self.make_report("one")
+        original = self.command
+        def fail_create(*args, **kwargs):
+            if args[:3] == ("gh", "pr", "create"):
+                raise RuntimeError("simulated PR service failure")
+            return original(*args, **kwargs)
+        with patch.object(publisher, "command", side_effect=fail_create):
+            with self.assertRaisesRegex(RuntimeError, "simulated"):
+                publisher.publish(self.report)
+        first = self.branch_head()
+        self.git("checkout", "--detach", self.base)
+        publisher.publish(self.report)
+        self.assertEqual(self.branch_head(), first)
+        self.assertEqual(self.creates, 1)
+
+    def test_ledger_tamper_and_capacity_fail_closed(self):
+        from maintenance_publish import merge_ledger, review_records
+        rows = review_records([], {"sources": {"https://example.com": {"state": "changed-review", "digest": "one"}}})
+        key = next(iter(rows))
+        bad = json.loads(json.dumps(rows))
+        bad[key]["decision"] = "approved"
+        for old, new in ((bad, {}), ({}, bad), ({}, {"0"*64: rows[key]})):
+            with self.assertRaisesRegex(ValueError, "ledger entry"):
+                merge_ledger(old, new)
+        with patch("maintenance_publish.MAX_LEDGER_BYTES", 10):
+            with self.assertRaisesRegex(ValueError, "byte limit"):
+                merge_ledger({}, rows)

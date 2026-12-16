@@ -11,7 +11,7 @@ import re
 import subprocess
 from pathlib import Path
 
-from maintenance_publish import merge_ledger, review_records
+from maintenance_publish import MAX_LEDGER_BYTES, encode_ledger, merge_ledger, review_records
 from validate import ROOT, load, validate
 
 BRANCH = "automation/maintenance-review"
@@ -37,11 +37,11 @@ def git(*args):
 
 def ledger():
     path = ROOT / LEDGER
-    if path.is_symlink() or (path.exists() and not path.is_file()):
+    if path.parent.is_symlink() or path.is_symlink() or (path.exists() and not path.is_file()):
         raise ValueError("Unsafe ledger file")
     if not path.exists():
         return {}
-    if path.stat().st_size > 8 * 1024 * 1024:
+    if path.stat().st_size > MAX_LEDGER_BYTES:
         raise ValueError("Ledger exceeds review limit")
     return merge_ledger({}, json.loads(path.read_text(encoding="utf-8")))
 
@@ -126,8 +126,7 @@ def publish(report_path, dry_run=False):
     combined = merge_ledger(current_ledger, combined)
     if combined != current_ledger:
         target = ROOT / LEDGER
-        target.write_text(json.dumps(combined, indent=2, sort_keys=True, ensure_ascii=True) + "\n",
-                          encoding="utf-8")
+        target.write_text(encode_ledger(combined), encoding="utf-8")
         git("add", "--", LEDGER)
         if set(git("diff", "--cached", "--name-only").splitlines()) != {LEDGER}:
             raise ValueError("Unexpected staged review paths")
@@ -146,6 +145,9 @@ def publish(report_path, dry_run=False):
     if not remote or git("rev-parse", "HEAD") != remote[0]:
         git("push", "origin", "HEAD:refs/heads/" + BRANCH)
     if state != "open":
+        current = git("ls-remote", "--heads", "origin", "refs/heads/main").split()
+        if len(current) != 2 or current[0] != base:
+            raise ValueError("Main advanced before PR creation; retry on next audit")
         command("gh", "pr", "create", "--repo", repo, "--base", "main", "--head", BRANCH,
                 "--title", "Automated maintenance observations — editorial review",
                 "--body", "Machine-observed evidence only. Review the generated ledger and verify sources. No admission, removal, consent, price or compatibility decision is implied. Do not merge as a catalog correction.")
