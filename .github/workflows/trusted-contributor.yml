@@ -1,8 +1,5 @@
 name: Trusted contributor review
 on:
-  pull_request_target:
-    branches: [main]
-    types: [opened, synchronize, reopened, edited, ready_for_review]
   workflow_call:
     inputs:
       pr_number:
@@ -17,11 +14,11 @@ on:
 permissions:
   contents: read
 concurrency:
-  group: trusted-contributor-${{ inputs.pr_number || github.event.pull_request.number }}
+  group: trusted-contributor-${{ inputs.pr_number }}
   cancel-in-progress: true
 jobs:
   review:
-    if: ${{ github.ref == 'refs/heads/main' && ((github.event_name == 'pull_request_target' && github.event.pull_request.base.sha == github.sha && !inputs.base_sha) || ((github.event_name == 'push' || github.event_name == 'workflow_dispatch') && inputs.base_sha == github.sha)) }}
+    if: ${{ github.ref == 'refs/heads/main' && inputs.base_sha == github.sha && (github.event_name == 'push' || github.event_name == 'workflow_dispatch' || github.event_name == 'schedule') }}
     permissions:
       contents: read
     runs-on: ubuntu-24.04
@@ -38,9 +35,9 @@ jobs:
       - name: Review exact merge candidate as Git data
         id: gate
         env:
-          PR_NUMBER: ${{ inputs.pr_number || github.event.pull_request.number }}
-          BASE_SHA: ${{ inputs.base_sha || github.event.pull_request.base.sha }}
-          HEAD_SHA: ${{ inputs.head_sha || github.event.pull_request.head.sha }}
+          PR_NUMBER: ${{ inputs.pr_number }}
+          BASE_SHA: ${{ inputs.base_sha }}
+          HEAD_SHA: ${{ inputs.head_sha }}
         shell: bash
         run: |
           set -euo pipefail
@@ -60,7 +57,7 @@ jobs:
           exit "$rc"
   feedback:
     needs: review
-    if: ${{ !cancelled() && (github.ref == 'refs/heads/main' && ((github.event_name == 'pull_request_target' && github.event.pull_request.base.sha == github.sha && !inputs.base_sha) || ((github.event_name == 'push' || github.event_name == 'workflow_dispatch') && inputs.base_sha == github.sha))) }}
+    if: ${{ !cancelled() && github.ref == 'refs/heads/main' && inputs.base_sha == github.sha && (github.event_name == 'push' || github.event_name == 'workflow_dispatch') }}
     runs-on: ubuntu-24.04
     timeout-minutes: 5
     permissions:
@@ -76,9 +73,9 @@ jobs:
         env:
           GITHUB_TOKEN: ${{ github.token }}
           REPO: ${{ github.repository }}
-          PR_NUMBER: ${{ inputs.pr_number || github.event.pull_request.number }}
-          BASE_SHA: ${{ inputs.base_sha || github.event.pull_request.base.sha }}
-          HEAD_SHA: ${{ inputs.head_sha || github.event.pull_request.head.sha }}
+          PR_NUMBER: ${{ inputs.pr_number }}
+          BASE_SHA: ${{ inputs.base_sha }}
+          HEAD_SHA: ${{ inputs.head_sha }}
           REVIEW_STATUS: ${{ needs.review.outputs.status }}
           REVIEW_CODE: ${{ needs.review.outputs.code }}
         shell: bash
