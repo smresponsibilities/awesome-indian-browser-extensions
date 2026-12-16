@@ -166,5 +166,17 @@
     "status": "under-review",
     "reason": "Firefox v1.0.0 dated 2026-06-07, MPL-2.0 in official store, self-stated Bengaluru developer. Captures job descriptions from LinkedIn, Indeed, Naukri and Wellfound; required tabs/site access, optional Gemini API host access. Developer claims no data collection but Gemini processing can involve remote data transfer; audit exact payloads, key storage, source/license, invented resume metrics and actual runtime. One user/no reviews in older crawl; no ATS accuracy claims.",
     "checked_on": "2026-12-16"
+  },
+  {
+    "url": "https://addons.mozilla.org/en-GB/firefox/addon/zapi/",
+    "status": "under-review",
+    "reason": "Firefox zapi v0.4.0 dated 2025-07-28, Apache-2.0 per official store, 22 users and six reviews at retrieval 2026-12-16. Popup REST API client with custom headers and request bodies; optional all-site host permission. Publisher explicitly states India at https://addons.mozilla.org/en-GB/firefox/user/15741667/. No source repository established; verify maintenance, source/store parity, credential handling, request destinations and privacy claims. No runtime test.",
+    "checked_on": "2026-12-16"
+  },
+  {
+    "url": "https://addons.mozilla.org/en-US/firefox/addon/packetwise/",
+    "status": "under-review",
+    "reason": "Firefox Packetwise v1.12.0 dated 2026-11-19 per official store, MPL-2.0, HTTP inspection for debugging with desktop and Android availability advertised. Required tabs and all-site access, zero reviews at retrieval 2026-12-16. Publisher explicitly states Pune, India at https://addons.mozilla.org/en-US/firefox/user/20331467/. Source repository and runtime not verified; audit sensitive request data, credential redaction, storage, network destinations and privacy claims before admission. Use only on authorized systems.",
+    "checked_on": "2026-12-16"
   }
 ]
