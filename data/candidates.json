@@ -34,5 +34,11 @@
     "status": "under-review",
     "reason": "AI Chat Exporter, AGPL-3.0-only with FOSS linking exception; official Firefox listing https://addons.mozilla.org/en-US/firefox/addon/ai-chat-export/ and version history; India affiliation https://github.com/Covai-Labs. Verify host permissions, extraction scope, handling of sensitive conversations, network behavior and store/source parity. Privacy claims not independently tested.",
     "checked_on": "2026-12-16"
+  },
+  {
+    "url": "https://github.com/mywebshortcuts/mywebshortcuts",
+    "status": "under-review",
+    "reason": "MIT, 63 stars on 2026-12-16; customizable page element keyboard actions. Chrome store https://chromewebstore.google.com/detail/my-web-shortcuts/eieokkopejddkfnfioklcjabmhpbmgke; creator self-stated India https://dev.to/prakhartiwari0; author announcement https://forum.fossunited.org/t/chrome-extension-to-create-custom-keyboard-shortcuts-in-any-website/2590. Audit manifest, host access, data handling, source/store parity and maintenance.",
+    "checked_on": "2026-12-16"
   }
 ]
