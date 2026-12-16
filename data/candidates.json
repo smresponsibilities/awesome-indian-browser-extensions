@@ -52,5 +52,17 @@
     "status": "under-review",
     "reason": "Visual bug reporting and annotated screenshots for coding agents; official Chrome listing https://chromewebstore.google.com/detail/vynix-visual-bug-reports/hgddehkmjibbhkhapihlpocoefdjeibf?hl=en-US; organization explicitly lists India https://github.com/usevynix. Repository inaccessible during direct web review; exact license, manifest, screenshot/data collection and store-source parity unverified.",
     "checked_on": "2026-12-16"
+  },
+  {
+    "url": "https://github.com/notlmn/copy-as-markdown",
+    "status": "under-review",
+    "reason": "MIT, 382 stars on primary GitHub page reviewed 2026-12-16; copy selected text, images and links as Markdown including tables and MathML. Official Firefox listing https://addons.mozilla.org/en-US/firefox/addon/cpy-as-md/ and explicit India affiliation https://addons.mozilla.org/en-US/firefox/user/15051366/. README documents contextMenus and activeTab permissions; verify actual manifest, store-source parity, maintenance and privacy before admission. Not eligible for underrated directory.",
+    "checked_on": "2026-12-16"
+  },
+  {
+    "url": "https://github.com/KrishOjha1810/promptguard-mcp",
+    "status": "under-review",
+    "reason": "MIT local prompt scanner with unpacked Chrome extension documented; author profile https://github.com/KrishOjha1810 explicitly states Indore, India. No official signed store listing verified, so hold as research lead only. Audit prompt data flow, host permissions, false negatives and runtime.",
+    "checked_on": "2026-12-16"
   }
 ]
