@@ -46,5 +46,11 @@
     "status": "under-review",
     "reason": "GPL-3.0 Firefox distribution https://addons.mozilla.org/en-US/firefox/addon/predirector/versions/ and Chrome https://chromewebstore.google.com/detail/predirect/aiillidfcgfckfhkpiakhkkpbkknagnp; 280 stars observed in GitHub crawl. Redirects to alternative frontends. FOSS United announcement https://forum.fossunited.org/t/predirect-web-extension-that-automatically-redirects-popular-sites-to-privacy-friendly-frontends/2622; India affiliation not independently established. Verify historical libreom URL identity, manifests, redirect destinations, release parity and consent.",
     "checked_on": "2026-12-16"
+  },
+  {
+    "url": "https://github.com/usevynix/vynix-browser-extension",
+    "status": "under-review",
+    "reason": "Visual bug reporting and annotated screenshots for coding agents; official Chrome listing https://chromewebstore.google.com/detail/vynix-visual-bug-reports/hgddehkmjibbhkhapihlpocoefdjeibf?hl=en-US; organization explicitly lists India https://github.com/usevynix. Repository inaccessible during direct web review; exact license, manifest, screenshot/data collection and store-source parity unverified.",
+    "checked_on": "2026-12-16"
   }
 ]
