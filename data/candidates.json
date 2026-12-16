@@ -1,1 +1,164 @@
-[]
+[
+  {
+    "url": "https://github.com/rohit-wadhwa/git-repo-tools",
+    "status": "rejected",
+    "reason": "GitRepoTools — existing reviewed lead. Directory-owner editorial decision: rejected 2026-12-16. Do not promote without new approval.",
+    "checked_on": "2026-12-16"
+  },
+  {
+    "url": "https://github.com/varshneydevansh/FilterTube",
+    "status": "under-review",
+    "reason": "FilterTube: MIT YouTube content filtering; Firefox https://addons.mozilla.org/en-US/firefox/addon/filtertube/ and Chrome https://chromewebstore.google.com/detail/filtertube/cjmdggnnpmpchholgnkfokibidbbnfgc listings; maintainer https://devanshvarshney.com/projects/filtertube ; FOSS United productivity directory. Verify affiliation, permissions and privacy. New research lead only; no outreach authorized.",
+    "checked_on": "2026-12-16"
+  },
+  {
+    "url": "https://addons.mozilla.org/en-US/firefox/addon/parivartan/",
+    "status": "under-review",
+    "reason": "Parivartan 1.1.0: Mozilla store documents local conversion among Indic scripts, ITRANS/ISO 15919/IAST and Katapayadi; publisher claims no data collection. Source URL https://github.com/mohancloudworld/Parivartan could not be opened via web. Indian affiliation, license, manifest/host access and runtime unverified.",
+    "checked_on": "2026-12-16"
+  },
+  {
+    "url": "https://addons.mozilla.org/en-US/firefox/addon/indian-languages-toolkit/",
+    "status": "under-review",
+    "reason": "Indian Languages Toolkit by Free Software Movement of India and Ferdose; official Firefox listing establishes publisher and extension. Older listing, current compatibility, source/license, permissions and maintenance need independent verification.",
+    "checked_on": "2026-12-16"
+  },
+  {
+    "url": "https://github.com/Covai-Labs/decant-browser-extension",
+    "status": "under-review",
+    "reason": "Decant, AGPL-3.0, web-to-Markdown extraction; official Chrome listing https://chromewebstore.google.com/detail/decant-web-to-markdown-cl/gaedmbipeogpcddnoedpmjcemgcoboaa; affiliation https://github.com/Covai-Labs. Verify manifest permissions, host access, network behavior, store/source parity and maintenance.",
+    "checked_on": "2026-12-16"
+  },
+  {
+    "url": "https://github.com/Covai-Labs/ace",
+    "status": "under-review",
+    "reason": "AI Chat Exporter, AGPL-3.0-only with FOSS linking exception; official Firefox listing https://addons.mozilla.org/en-US/firefox/addon/ai-chat-export/ and version history; India affiliation https://github.com/Covai-Labs. Verify host permissions, extraction scope, handling of sensitive conversations, network behavior and store/source parity. Privacy claims not independently tested.",
+    "checked_on": "2026-12-16"
+  },
+  {
+    "url": "https://github.com/mywebshortcuts/mywebshortcuts",
+    "status": "under-review",
+    "reason": "MIT, 63 stars on 2026-12-16; customizable page element keyboard actions. Chrome store https://chromewebstore.google.com/detail/my-web-shortcuts/eieokkopejddkfnfioklcjabmhpbmgke; creator self-stated India https://dev.to/prakhartiwari0; author announcement https://forum.fossunited.org/t/chrome-extension-to-create-custom-keyboard-shortcuts-in-any-website/2590. Audit manifest, host access, data handling, source/store parity and maintenance.",
+    "checked_on": "2026-12-16"
+  },
+  {
+    "url": "https://github.com/pritkr/predirect",
+    "status": "under-review",
+    "reason": "GPL-3.0 Firefox distribution https://addons.mozilla.org/en-US/firefox/addon/predirector/versions/ and Chrome https://chromewebstore.google.com/detail/predirect/aiillidfcgfckfhkpiakhkkpbkknagnp; 280 stars observed in GitHub crawl. Redirects to alternative frontends. FOSS United announcement https://forum.fossunited.org/t/predirect-web-extension-that-automatically-redirects-popular-sites-to-privacy-friendly-frontends/2622; India affiliation not independently established. Verify historical libreom URL identity, manifests, redirect destinations, release parity and consent.",
+    "checked_on": "2026-12-16"
+  },
+  {
+    "url": "https://github.com/usevynix/vynix-browser-extension",
+    "status": "under-review",
+    "reason": "Visual bug reporting and annotated screenshots for coding agents; official Chrome listing https://chromewebstore.google.com/detail/vynix-visual-bug-reports/hgddehkmjibbhkhapihlpocoefdjeibf?hl=en-US; organization explicitly lists India https://github.com/usevynix. Repository inaccessible during direct web review; exact license, manifest, screenshot/data collection and store-source parity unverified.",
+    "checked_on": "2026-12-16"
+  },
+  {
+    "url": "https://github.com/notlmn/copy-as-markdown",
+    "status": "under-review",
+    "reason": "MIT, 382 stars on primary GitHub page reviewed 2026-12-16; copy selected text, images and links as Markdown including tables and MathML. Official Firefox listing https://addons.mozilla.org/en-US/firefox/addon/cpy-as-md/ and explicit India affiliation https://addons.mozilla.org/en-US/firefox/user/15051366/. README documents contextMenus and activeTab permissions; verify actual manifest, store-source parity, maintenance and privacy before admission. Not eligible for underrated directory.",
+    "checked_on": "2026-12-16"
+  },
+  {
+    "url": "https://github.com/KrishOjha1810/promptguard-mcp",
+    "status": "under-review",
+    "reason": "MIT local prompt scanner with unpacked Chrome extension documented; author profile https://github.com/KrishOjha1810 explicitly states Indore, India. No official signed store listing verified, so hold as research lead only. Audit prompt data flow, host permissions, false negatives and runtime.",
+    "checked_on": "2026-12-16"
+  },
+  {
+    "url": "https://addons.mozilla.org/en-US/firefox/addon/vidshelf-video-speed-notes/",
+    "status": "under-review",
+    "reason": "Vidshelf Firefox v3.2.5 dated 2026-11-22; video playback controls, local library, timestamped notes. Developer explicitly states India and IIT Kharagpur affiliation https://addons.mozilla.org/en-US/firefox/user/20349611/. Store license All Rights Reserved; required and optional all-site data access; developer declares no data collection. Source unavailable; hold pending permissions/privacy assessment and consent. Not open source.",
+    "checked_on": "2026-12-16"
+  },
+  {
+    "url": "https://github.com/MaanasSehgal/Codeforces-Lite",
+    "status": "under-review",
+    "reason": "MIT, 86 stars observed 2026-12-16; official Firefox https://addons.mozilla.org/en-US/firefox/addon/codeforces-lite/ and Chrome https://chromewebstore.google.com/detail/codeforces-lite-dark-mode/hgcgfmgjkfjmhoebifgmbfipinkkjgco. Coauthor affiliation https://addons.mozilla.org/en-US/firefox/user/18973032/. Monaco editor, themes, templates, timer; README documents third-party API keys for testing functionality. Audit manifest, secret handling, remote services, store/source parity and maintenance before admission.",
+    "checked_on": "2026-12-16"
+  },
+  {
+    "url": "https://github.com/gautamkrishnar/motrix-webextension",
+    "status": "under-review",
+    "reason": "GPL-3.0-only per Mozilla https://addons.mozilla.org/en-US/firefox/addon/motrixwebextension/; version 26.11.10 dated 2026-11-10, 1130 users, 2.7/5 from 40 ratings in reviewed crawl. Chrome listing https://chromewebstore.google.com/detail/motrix-webextension/djlkbfdlljbachafjmfomhaciglnmkgj?hl=en ; explicit India affiliation https://addons.mozilla.org/en-US/firefox/user/11199710/. Delegates downloads to running Motrix; required downloads/history and notifications permissions, optional all-site access; no collection declared by developer. Audit RPC credentials, permission scope, release parity and reliability before admission.",
+    "checked_on": "2026-12-16"
+  },
+  {
+    "url": "https://addons.mozilla.org/en-US/firefox/addon/fbip-daily-task-manager/",
+    "status": "under-review",
+    "reason": "FBIP Daily Task Manager v1.0.0, published 2026-11-26, MIT per Mozilla; publisher explicitly states Udaipur, India. Recurring daily tasks, reminders, toolbar count, browser-local storage and optional Firefox Sync. Store declares notifications permission and no collection; no source repository verified, zero reviews; audit manifest, data handling, originality and reliability before admission.",
+    "checked_on": "2026-12-16"
+  },
+  {
+    "url": "https://addons.mozilla.org/en-US/firefox/addon/web-clipper-super-productivity/",
+    "status": "under-review",
+    "reason": "Web Clipper for Super Productivity v1.1.5, updated 2026-12-15, MIT per Mozilla. Local REST API task capture; optional localhost permission, data declaration includes authentication, browsing activity and website content. Linked source https://github.com/sravan-kb/super-productivity-browser-extension inaccessible during review; India affiliation unresolved. Verify local-only behavior, token handling, source parity and affiliation.",
+    "checked_on": "2026-12-16"
+  },
+  {
+    "url": "https://addons.mozilla.org/en-US/firefox/addon/atinparse/",
+    "status": "under-review",
+    "reason": "ATINPARSE Firefox 1.0.0 dated 2026-10-14, MIT per store, explicit Surat India affiliation. DOM/CSS diagnostics and live styling suggestions. Zero reviews/users at reviewed listing and required all-site access; claims no collection and network traffic, not independently tested. Verify source availability, permissions, actual diagnostic quality and consent before admission.",
+    "checked_on": "2026-12-16"
+  },
+  {
+    "url": "https://github.com/n4ze3m/page-assist",
+    "status": "under-review",
+    "reason": "MIT source, local-model browser sidebar and webpage chat; explicit Kerala India affiliation https://n4ze3m.com/ and GitHub README states made in Alappuzha. Firefox https://addons.mozilla.org/en-US/firefox/addon/page-assist/ and Chrome store https://chromewebstore.google.com/detail/page-assist-a-web-ui-for/jfgfiigpkhlkbnfnbobbkinehhfdhndo linked. Local and optional remote model endpoints/share feature differ; verify manifest, actual data flow, source/store parity and consent. Above underrated star threshold.",
+    "checked_on": "2026-12-16"
+  },
+  {
+    "url": "https://addons.mozilla.org/en-US/firefox/addon/nsbiz-helper/",
+    "status": "under-review",
+    "reason": "NSBiz Helper Firefox v1.2.1 dated 2026-11-29, proprietary All Rights Reserved; self-stated Ludhiana, Punjab affiliation https://addons.mozilla.org/en-US/firefox/user/13314181/. GST/IFSC utilities and bookkeeping backups. Store documents downloads, notifications, vendor domain access and optional native messaging; sensitive records stored without password protection, optional third-party transfers. Verify privacy, license acceptance, source availability and actual behavior before admission.",
+    "checked_on": "2026-12-16"
+  },
+  {
+    "url": "https://addons.mozilla.org/en-US/firefox/addon/klak-new-tab/",
+    "status": "under-review",
+    "reason": "Klak New Tab v4.0.0 dated 2026-03-10, MPL-2.0; customizable clock with 12 themes, Firefox desktop/Android listing. Publisher explicitly states India at https://addons.mozilla.org/pt-BR/firefox/user/16684200/. Low-priority design lead; source, originality, actual permissions and maintenance need review.",
+    "checked_on": "2026-12-16"
+  },
+  {
+    "url": "https://addons.mozilla.org/en-US/firefox/addon/xender-sitecheck/",
+    "status": "under-review",
+    "reason": "Xender SiteCheck v1.0.0 October 6 2026, proprietary All Rights Reserved; self-stated Gurugram India studio. 49 claimed heuristic website QA checks, activeTab and scripting claimed, no collection declared, zero reviews. Verify packaged manifest, source availability, actual network behavior and diagnostic accuracy; not WCAG certification.",
+    "checked_on": "2026-12-16"
+  },
+  {
+    "url": "https://addons.mozilla.org/en-US/firefox/addon/opensetu/",
+    "status": "under-review",
+    "reason": "OpenSetu v1.3.0 July 10 2026, All Rights Reserved, explicit built-in-India statement. Alternative domain namespace resolver, not standard ICANN DNS; Firefox desktop/Android. Requires proxy control and all-website data access. Hold pending independent resolver trust, TLS, traffic routing, privacy and source review; no installation performed.",
+    "checked_on": "2026-12-16"
+  },
+  {
+    "url": "https://github.com/subins2000/indicen",
+    "status": "under-review",
+    "reason": "Indic-En, GPL-3.0 Firefox extension https://addons.mozilla.org/en-US/firefox/addon/indicen/, offline Malayalam/Hindi/Kannada romanization. Author self-states Thrissur, Kerala https://github.com/subins2000 and DebConf https://debconf24.debconf.org/users/subins2000/. Canonical GitLab https://gitlab.com/subins2000/indicen, GitHub mirror 17 stars and 39 commits. Store version 3.0.1 last updated May 18 2021; all-site access, old build dependencies; verify present maintenance, source/store parity and privacy before admission.",
+    "checked_on": "2026-12-16"
+  },
+  {
+    "url": "https://github.com/sharmaeklavya2/trin",
+    "status": "under-review",
+    "reason": "MIT source and official Firefox https://addons.mozilla.org/en-US/firefox/addon/trin/ v0.2.1 last updated 2024-05-01. 1 GitHub star and 55 commits observed 2026-12-16. Transliteration between Indian scripts (not translation); demo https://sharmaeklavya2.github.io/trin/. Author self-states prior IISc Bangalore/BITS Pilani affiliation, currently US-based https://sharmaeklavya2.github.io/. All-site data access required; Chrome build instructions but signed Chrome distribution not established. Check maintenance, manifest, network behavior, source/store parity, scope and consent.",
+    "checked_on": "2026-12-16"
+  },
+  {
+    "url": "https://addons.mozilla.org/en-US/firefox/addon/vinzee/",
+    "status": "under-review",
+    "reason": "Vinzee voice dictation and smart notes by Adpanda Technologies, Pune, India, Firefox 1.0.20 dated 2026-09-16, proprietary All Rights Reserved. Free English browser recognition; paid English/Hindi/Marathi cloud speech. Store declares collection of personal communications and website content; review data flow, permissions, retention, pricing and actual functionality before admission. No installation performed.",
+    "checked_on": "2026-12-16"
+  },
+  {
+    "url": "https://addons.mozilla.org/en-US/firefox/addon/saral-mobile-simulator/",
+    "status": "under-review",
+    "reason": "Saral Mobile Simulator, freemium responsive testing, side-by-side previews, screenshots and reports; official Chrome listing https://chromewebstore.google.com/detail/saral-mobile-simulator-%E2%80%93/ajnkgefipfkaibgfjpcjlodmdiiheled. Company explicitly based in Uttar Pradesh India https://saraltechies.com/terms-and-conditions. Zero Firefox reviews at reviewed crawl; source/license and actual host permissions, screenshot/camera data handling and emulation accuracy need audit; not a substitute for real devices.",
+    "checked_on": "2026-12-16"
+  },
+  {
+    "url": "https://github.com/zendalona/z.WebKeyBind",
+    "status": "under-review",
+    "reason": "Firefox v1.0.3 dated 2026-04-26, 3 users and zero reviews in retrieved listing https://addons.mozilla.org/en-US/firefox/addon/z-webkeybind/. Custom keyboard shortcuts for clickable elements. Kerala affiliation https://zendalona.com/privacy-policy/. Main store GPL-2.0-only conflicts with All Rights Reserved version-history entry https://addons.mozilla.org/en-CA/firefox/addon/z-webkeybind/versions/; repository license not established. Required all-site and tabs access; audit license, manifest, data flow, source/store parity and runtime.",
+    "checked_on": "2026-12-16"
+  }
+]
