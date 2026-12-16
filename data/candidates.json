@@ -202,5 +202,11 @@
     "status": "requires-manual-verification",
     "reason": "Uli browser extension by India-registered Tattle Civic Technologies; official Chrome Web Store page https://chromewebstore.google.com/detail/uli/hbfmbflgailjeobfkhpdipcdmpclinki and Firefox Add-ons page https://addons.mozilla.org/en-US/firefox/addon/uli/ both show version 0.2.4, last updated 2025-05-22. Chrome listing: 5.0/2 ratings, Firefox: 9 users/1 review; not evidence of current maintenance. Direct source inspection: root LICENSE.md is GPL-3.0, extension manifest MV3 uses storage/contextMenus and Tattle API host permission but content script matches <all_urls>; Firefox MV2 additionally requests webRequest and all-sites data access. browser-extension/plugin/package.json independently says ISC, conflicting with root GPL and store's GPL-3.0-only declaration; resolve file-level licensing before inclusion. Terms of Use require adults 18+, describe feed monitoring, data access and user consent; review data retention, ML/remote processing, permissions minimization, modern X/Twitter compatibility and false positives. No extension installed or feed data accessed.",
     "checked_on": "2026-12-16"
+  },
+  {
+    "url": "https://github.com/ComplyEaze/pack",
+    "status": "under-review",
+    "reason": "0 GitHub stars observed 2026-12-16; Apache-2.0. Manifest V3/WXT/TypeScript Chrome extension for downloading filed GSTR-1 and GSTR-3B documents from an already-authenticated GST Portal session. Publisher's official terms identify SPMS Comply Eaze Solutions LLP, registered in Rajasthan, India. Source and official policy state no GST password/OTP/CAPTCHA/session-token capture, no analytics, and local downloads only; permissions are limited to four GST hosts. Beta/pre-1.0; independent permission/source audit and extension-store release verification remain outstanding. It must not bypass portal controls or upload documents. No GSTN affiliation; candidate only pending consent and owner approval.",
+    "checked_on": "2026-12-16"
   }
 ]
