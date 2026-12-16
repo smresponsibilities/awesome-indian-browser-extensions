@@ -1,0 +1,119 @@
+"""Integration tests: real disposable Git remote, mocked GitHub PR CLI."""
+import hashlib
+import json
+import os
+import subprocess
+import sys
+import tempfile
+import unittest
+from pathlib import Path
+from unittest.mock import patch
+
+sys.path.insert(0, str(Path(__file__).resolve().parents[1] / "scripts"))
+import maintenance_review_pr as publisher
+
+
+class PublicationGitTests(unittest.TestCase):
+    def setUp(self):
+        self.tmp = tempfile.TemporaryDirectory()
+        self.addCleanup(self.tmp.cleanup)
+        root = Path(self.tmp.name)
+        self.remote = root / "remote.git"
+        self.work = root / "checkout"
+        self.run_git(root, "init", "--bare", str(self.remote))
+        self.run_git(root, "init", "-b", "main", str(self.work))
+        self.git("config", "user.name", "Fixture")
+        self.git("config", "user.email", "fixture@example.com")
+        (self.work / "docs").mkdir()
+        (self.work / "data").mkdir()
+        (self.work / "data/entries.json").write_text("[]\n")
+        (self.work / "data/config.json").write_text('{"kind":"billing"}\n')
+        (self.work / "README.md").write_text("fixture\n")
+        self.git("add", ".")
+        self.git("commit", "-m", "main fixture")
+        self.git("remote", "add", "origin", str(self.remote))
+        self.git("push", "-u", "origin", "main")
+        self.base = self.git("rev-parse", "HEAD")
+        self.report = root / "report.json"
+        self.prs = []
+        self.creates = 0
+        self.patches = [
+            patch.object(publisher, "ROOT", self.work),
+            patch.object(publisher, "load", side_effect=lambda n: json.loads((self.work / "data" / n).read_text())),
+            patch.object(publisher, "validate"),
+            patch.object(publisher, "command", side_effect=self.command),
+            patch.dict(os.environ, {"GITHUB_REPOSITORY": "smresponsibilities/fixture", "GITHUB_SHA": self.base}),
+        ]
+        for p in self.patches:
+            p.start()
+            self.addCleanup(p.stop)
+
+    @staticmethod
+    def run_git(cwd, *args):
+        p = subprocess.run(["git", *args], cwd=cwd, text=True, capture_output=True, timeout=20)
+        if p.returncode:
+            raise RuntimeError(p.stderr)
+        return p.stdout.strip()
+
+    def git(self, *args):
+        return self.run_git(self.work, *args)
+
+    def command(self, *args, allow_failure=False):
+        if args[0] == "gh":
+            if args[1:3] == ("pr", "list"):
+                return subprocess.CompletedProcess(args, 0, json.dumps(self.prs), "")
+            if args[1:3] == ("pr", "create"):
+                self.creates += 1
+                self.prs = [{"headRefName": publisher.BRANCH, "state": "OPEN",
+                             "headRepositoryOwner": {"login": "smresponsibilities"},
+                             "isCrossRepository": False, "author": {"login": "github-actions[bot]"}}]
+                return subprocess.CompletedProcess(args, 0, "", "")
+            raise AssertionError("Unexpected GitHub mutation")
+        self.assertEqual(args[0], "git")
+        p = subprocess.run(args, cwd=self.work, text=True, capture_output=True, timeout=20)
+        if p.returncode and not allow_failure:
+            raise RuntimeError(p.stderr)
+        return p
+
+    def make_report(self, digest):
+        data = {"base_sha": self.base,
+                "catalog_sha256": hashlib.sha256((self.work / "data/entries.json").read_bytes()).hexdigest(),
+                "sources": {"https://example.com": {"state": "changed-review", "digest": digest}}}
+        self.report.write_text(json.dumps(data))
+
+    def branch_head(self):
+        return self.run_git(self.remote, "rev-parse", "refs/heads/" + publisher.BRANCH)
+
+    def test_create_repeat_update_and_preserve_main(self):
+        self.make_report("one")
+        publisher.publish(self.report)
+        head = self.branch_head()
+        self.assertEqual(self.creates, 1)
+        self.assertEqual(self.run_git(self.remote, "diff", "--name-only", self.base, head),
+                         publisher.LEDGER)
+        self.git("checkout", "--detach", self.base)
+        publisher.publish(self.report)
+        self.assertEqual(self.creates, 1)
+        self.assertEqual(self.branch_head(), head)
+        self.git("checkout", "--detach", self.base)
+        self.make_report("two")
+        publisher.publish(self.report)
+        self.assertNotEqual(self.branch_head(), head)
+        self.assertEqual(self.creates, 1)
+        ledger = json.loads(self.run_git(self.remote, "show", self.branch_head() + ":" + publisher.LEDGER))
+        self.assertEqual(len(ledger), 2)
+        self.assertEqual(self.run_git(self.remote, "rev-parse", "refs/heads/main"), self.base)
+
+    def test_closed_and_stale_fail_without_writes(self):
+        self.make_report("one")
+        self.prs = [{"headRefName": publisher.BRANCH, "state": "CLOSED"}]
+        with self.assertRaisesRegex(ValueError, "closed"):
+            publisher.publish(self.report)
+        self.assertEqual(self.creates, 0)
+        self.prs = []
+        self.git("commit", "--allow-empty", "-m", "advance main")
+        self.git("push", "origin", "main")
+        self.git("checkout", "--detach", self.base)
+        with self.assertRaisesRegex(ValueError, "Main advanced"):
+            publisher.publish(self.report)
+        self.assertEqual(self.creates, 0)

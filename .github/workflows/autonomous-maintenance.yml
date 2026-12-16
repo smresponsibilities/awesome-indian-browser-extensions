@@ -39,6 +39,8 @@ jobs:
           python3 scripts/validate.py
           python3 scripts/generate.py --check
           python3 -m unittest discover -s tests -p 'test_autonomous_maintenance.py' -v
+          python3 -m unittest discover -s tests -p 'test_maintenance_publication_git.py' -v
+          python3 -m unittest discover -s tests -p 'test_refresh_contributors.py' -v
       - uses: actions/cache@5a3ec84eff668545956fd18022155c47e93e2684
         if: github.ref == 'refs/heads/main'
         with:

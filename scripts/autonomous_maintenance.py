@@ -96,7 +96,7 @@ class Monitor:
     def get(self, url, api=False, adapter_kind=None):
         if api and (urlsplit(url).netloc != "api.github.com" or not self.token or self.api_blocked):
             return {"state": "unavailable"}, None
-        key = hashlib.sha256((url + ("|" + adapter_kind if adapter_kind else "")).encode()).hexdigest()
+        key = hashlib.sha256((("api|" if api else "public|") + url + ("|" + adapter_kind if adapter_kind else "")).encode()).hexdigest()
         old = self.cache.get(key, {})
         headers = {"User-Agent": "DirectoryMaintenance/1.0", "Accept-Encoding": "identity"}
         if api:
@@ -146,7 +146,7 @@ class Monitor:
                     "unchanged" if old["digest"] == digest else "changed-review")
             except (ValueError, TypeError, KeyError, AttributeError):
                 return {"state": "unavailable", "http": status}, None
-        pending = (not api and (state == "changed-review" or bool(old.get("pending"))))
+        pending = ((not api or url.endswith("/releases/latest")) and (state == "changed-review" or bool(old.get("pending"))))
         self.cache[key] = {"digest": digest, "etag": etag, "value": value, "pending": pending}
         return {"state": "changed-review" if pending else state, "http": status, "digest": digest}, value
 

@@ -50,13 +50,22 @@ class RefreshTests(unittest.TestCase):
 
     def test_malformed_closed_wrong_base_or_repo(self):
         for mutate in (lambda p: p.update(number=True), lambda p: p.update(state="closed"),
-                       lambda p: p["base"].update(ref="other"), lambda p: p["base"].update(sha="c"*40),
+                       lambda p: p["base"].update(ref="other"), lambda p: p["base"].update(sha="invalid"),
                        lambda p: p["base"]["repo"].update(full_name="other/catalog"),
                        lambda p: p["head"].update(sha="--help"), lambda p: p.update(head=None)):
             row = pr()
             mutate(row)
             with self.assertRaises(Unavailable):
                 r.discover(Fake([row]), REPO, BASE)
+
+    def test_stale_pr_does_not_block_current_pr(self):
+        stale = pr(7)
+        stale["base"]["sha"] = "c"*40
+        deferred = []
+        self.assertEqual(r.discover(Fake([stale, pr(8)]), REPO, BASE, deferred),
+                         {"include": [{"number": 8, "base": BASE, "head": HEAD}]})
+        self.assertEqual(deferred, [7])
+        self.assertEqual(r.discover(Fake([stale]), REPO, BASE), {"include": []})
 
     def test_main_change_after_listing(self):
         api = Fake([pr()])

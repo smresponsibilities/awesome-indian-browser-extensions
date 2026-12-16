@@ -75,6 +75,9 @@ def review_records(entries, report):
             rid = e.get("metadata", {}).get("repository_id")
             if rid and rid != stable_id(info):
                 add("repository-identity-review", key, {"recorded": rid, "observed": stable_id(info)})
+    for key, row in report.get("releases", {}).items():
+        if row.get("state") == "changed-review" and isinstance(row.get("metadata"), dict):
+            add("release-review", key, row["metadata"])
     for key, row in report.get("sources", {}).items():
         if row.get("state") in ("changed-review", "redirect-review", "possible-missing"):
             add("source-review", key, {"state": row["state"], "digest": row.get("digest")})

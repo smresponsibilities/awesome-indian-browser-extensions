@@ -62,7 +62,7 @@ def classify_prs(rows, owner, branch_exists):
                 or (row.get("author") or {}).get("login") not in BOT_LOGIN):
             raise ValueError("Managed PR identity conflict")
         return "open"
-    if branch_exists and matching and matching[0].get("state") == "CLOSED":
+    if matching and matching[0].get("state") == "CLOSED":
         return "closed-unmerged"
     return "new"
 
@@ -103,6 +103,7 @@ def publish(report_path, dry_run=False):
     state = classify_prs(rows, repo.split("/")[0], bool(remote))
     if state == "closed-unmerged":
         raise ValueError("Maintainer closed the managed PR; archive its branch before resuming")
+    git("config", "core.hooksPath", "/dev/null")
     git("config", "user.name", "github-actions[bot]")
     git("config", "user.email", BOT_EMAIL)
     if remote:
@@ -137,6 +138,11 @@ def publish(report_path, dry_run=False):
     if not git("diff", "--name-only", base, "HEAD"):
         print("No review branch changes.")
         return
+    # Recheck the base just before the external write; a non-force push also
+    # refuses concurrent divergent updates to the managed branch.
+    current = git("ls-remote", "--heads", "origin", "refs/heads/main").split()
+    if len(current) != 2 or current[0] != base:
+        raise ValueError("Main advanced; defer review publication")
     if not remote or git("rev-parse", "HEAD") != remote[0]:
         git("push", "origin", "HEAD:refs/heads/" + BRANCH)
     if state != "open":
