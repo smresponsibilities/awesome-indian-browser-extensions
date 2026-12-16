@@ -10,5 +10,17 @@
     "status": "under-review",
     "reason": "FilterTube: MIT YouTube content filtering; Firefox https://addons.mozilla.org/en-US/firefox/addon/filtertube/ and Chrome https://chromewebstore.google.com/detail/filtertube/cjmdggnnpmpchholgnkfokibidbbnfgc listings; maintainer https://devanshvarshney.com/projects/filtertube ; FOSS United productivity directory. Verify affiliation, permissions and privacy. New research lead only; no outreach authorized.",
     "checked_on": "2026-12-16"
+  },
+  {
+    "url": "https://addons.mozilla.org/en-US/firefox/addon/parivartan/",
+    "status": "under-review",
+    "reason": "Parivartan 1.1.0: Mozilla store documents local conversion among Indic scripts, ITRANS/ISO 15919/IAST and Katapayadi; publisher claims no data collection. Source URL https://github.com/mohancloudworld/Parivartan could not be opened via web. Indian affiliation, license, manifest/host access and runtime unverified.",
+    "checked_on": "2026-12-16"
+  },
+  {
+    "url": "https://addons.mozilla.org/en-US/firefox/addon/indian-languages-toolkit/",
+    "status": "under-review",
+    "reason": "Indian Languages Toolkit by Free Software Movement of India and Ferdose; official Firefox listing establishes publisher and extension. Older listing, current compatibility, source/license, permissions and maintenance need independent verification.",
+    "checked_on": "2026-12-16"
   }
 ]
