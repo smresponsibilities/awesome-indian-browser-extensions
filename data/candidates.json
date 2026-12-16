@@ -64,5 +64,11 @@
     "status": "under-review",
     "reason": "MIT local prompt scanner with unpacked Chrome extension documented; author profile https://github.com/KrishOjha1810 explicitly states Indore, India. No official signed store listing verified, so hold as research lead only. Audit prompt data flow, host permissions, false negatives and runtime.",
     "checked_on": "2026-12-16"
+  },
+  {
+    "url": "https://addons.mozilla.org/en-US/firefox/addon/vidshelf-video-speed-notes/",
+    "status": "under-review",
+    "reason": "Vidshelf Firefox v3.2.5 dated 2026-11-22; video playback controls, local library, timestamped notes. Developer explicitly states India and IIT Kharagpur affiliation https://addons.mozilla.org/en-US/firefox/user/20349611/. Store license All Rights Reserved; required and optional all-site data access; developer declares no data collection. Source unavailable; hold pending permissions/privacy assessment and consent. Not open source.",
+    "checked_on": "2026-12-16"
   }
 ]
