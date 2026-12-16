@@ -1,0 +1,3 @@
+# Persistent discovery review
+
+Weekly GitHub search leads and stale evidence are copied into the review-only ledger as unverified observations. Repository IDs and canonical names identify leads, while mutable stars and daily evidence age remain in temporary audit reports; repeated observations deduplicate. Neither admission, affiliation, consent nor licensing is inferred. Stale admitted catalog evidence is recorded only for exact current entry URLs. Unadmitted resume document URLs are not copied into the persistent ledger. Existing editorial records remain untouched. Ledger entries are historical observations, not an automatically resolved issue tracker.

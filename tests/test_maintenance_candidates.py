@@ -6,7 +6,7 @@ from pathlib import Path
 sys.path.insert(0, str(Path(__file__).resolve().parents[1] / "scripts"))
 from autonomous_maintenance import build_report
 from maintenance_candidates import SEARCH, candidate_url
-from maintenance_publish import review_records
+from maintenance_publish import review_records, merge_ledger
 
 TODAY = date(2026, 12, 16)
 
@@ -75,3 +75,33 @@ class CandidateMaintenanceTests(unittest.TestCase):
         for url in ("https://127.0.0.1/a", "https://example.com/a?token=x", "https://example.com/a#b",
                     "https://user@example.com/a", "http://example.com", None):
             self.assertIsNone(candidate_url(url))
+
+
+    def test_persistent_leads_and_stale_evidence(self):
+        c = [{"url": "https://example.com/public", "status": "pending", "checked_on": "2026-01-01"},
+             {"url": "https://github.com/owner/rejected", "status": "rejected"}]
+        report = build_report([], c, {"kind": "underrated"}, FakeMonitor(), TODAY, "weekly", "o/r")
+        rows = review_records([], report)
+        self.assertEqual(sum(x["type"] == "candidate-discovery-review" for x in rows.values()), 1)
+        self.assertEqual(sum(x["type"] == "candidate-freshness-review" for x in rows.values()), 1)
+        altered = copy.deepcopy(report)
+        altered["candidate_monitoring"]["discovery"][0]["stars"] += 1
+        altered["candidate_monitoring"]["stale"][0]["age_days"] += 1
+        self.assertEqual(merge_ledger(rows, review_records([], altered)), rows)
+        altered["candidate_monitoring"]["discovery"].append(
+            {"repository": "owner/repo?token=x", "repository_id": 42, "decision": "unreviewed-search-result"})
+        self.assertEqual(review_records([], altered), rows)
+
+    def test_no_unadmitted_resume_url_in_ledger(self):
+        c = [{"url": "https://example.com/resume.pdf", "status": "pending"}]
+        report = build_report([], c, {"kind": "resumes"}, FakeMonitor(), TODAY, "monthly", "o/r")
+        self.assertNotIn("resume.pdf", str(review_records([], report)))
+
+    def test_catalog_stale_evidence_identity(self):
+        entries = [{"url": "https://example.com/admitted"}]
+        report = {"stale_evidence": [
+            {"url": entries[0]["url"], "review": "refresh-required", "age_days": 91},
+            {"url": "https://example.com/unknown", "review": "refresh-required", "age_days": 99}]}
+        rows = review_records(entries, report)
+        self.assertEqual(len(rows), 1)
+        self.assertEqual(next(iter(rows.values()))["type"], "catalog-freshness-review")

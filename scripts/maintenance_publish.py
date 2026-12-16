@@ -12,6 +12,7 @@ from pathlib import Path
 
 from autonomous_maintenance import objective, repo_key
 from validate import ROOT, load, validate
+from maintenance_candidates import candidate_url
 
 LEDGER = ROOT / "docs/maintenance-review.json"
 
@@ -107,6 +108,31 @@ def review_records(entries, report):
         if row.get("state") in ("changed-review", "redirect-review", "possible-missing"):
             add("candidate-registry-review", key, {"kind": row.get("kind"), "state": row["state"],
                 "metadata": row.get("metadata"), "digest": row.get("digest")})
+    # Stable discovery leads: stars and observation timestamps belong in
+    # the transient report, not the persistent identity ledger.
+    for row in candidate.get("discovery", []):
+        if not isinstance(row, dict) or row.get("decision") != "unreviewed-search-result":
+            continue
+        name, ident = row.get("repository"), row.get("repository_id")
+        if (not isinstance(name, str) or type(ident) is not int or not 0 < ident < 10**30
+                or repo_key("https://github.com/" + name) != name):
+            continue
+        add("candidate-discovery-review", name, {"repository_id": ident,
+            "scope": "unverified-repository-lead"})
+    # Staleness is a stable review condition, not a new observation every day.
+    # Never publish unadmitted personal resume URLs in a new artifact.
+    if report.get("kind") != "resumes":
+        for row in candidate.get("stale", []):
+            if isinstance(row, dict) and row.get("review") == "candidate-evidence-recheck":
+                url = candidate_url(row.get("url"))
+                if url:
+                    add("candidate-freshness-review", url, "evidence-recheck-required")
+    admitted = {e.get("url") for e in entries}
+    for row in report.get("stale_evidence", []):
+        if isinstance(row, dict) and row.get("review") == "refresh-required":
+            url = candidate_url(row.get("url"))
+            if url and url in admitted:
+                add("catalog-freshness-review", url, "evidence-refresh-required")
     for p in report.get("objective_proposals", []):
         # Without a reviewed stable ID, all star proposals require human review.
         e = next((e for e in entries if e["url"] == p["url"]), None)
