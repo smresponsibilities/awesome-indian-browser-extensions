@@ -118,5 +118,17 @@
     "status": "under-review",
     "reason": "Klak New Tab v4.0.0 dated 2026-03-10, MPL-2.0; customizable clock with 12 themes, Firefox desktop/Android listing. Publisher explicitly states India at https://addons.mozilla.org/pt-BR/firefox/user/16684200/. Low-priority design lead; source, originality, actual permissions and maintenance need review.",
     "checked_on": "2026-12-16"
+  },
+  {
+    "url": "https://addons.mozilla.org/en-US/firefox/addon/xender-sitecheck/",
+    "status": "under-review",
+    "reason": "Xender SiteCheck v1.0.0 October 6 2026, proprietary All Rights Reserved; self-stated Gurugram India studio. 49 claimed heuristic website QA checks, activeTab and scripting claimed, no collection declared, zero reviews. Verify packaged manifest, source availability, actual network behavior and diagnostic accuracy; not WCAG certification.",
+    "checked_on": "2026-12-16"
+  },
+  {
+    "url": "https://addons.mozilla.org/en-US/firefox/addon/opensetu/",
+    "status": "under-review",
+    "reason": "OpenSetu v1.3.0 July 10 2026, All Rights Reserved, explicit built-in-India statement. Alternative domain namespace resolver, not standard ICANN DNS; Firefox desktop/Android. Requires proxy control and all-website data access. Hold pending independent resolver trust, TLS, traffic routing, privacy and source review; no installation performed.",
+    "checked_on": "2026-12-16"
   }
 ]
