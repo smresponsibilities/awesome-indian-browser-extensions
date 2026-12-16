@@ -83,9 +83,6 @@ def publish(report_path, dry_run=False):
     previous = ledger()
     new = review_records(entries, report)
     combined = merge_ledger(previous, new)
-    if combined == previous:
-        print("No new review observations.")
-        return
     if dry_run:
         print("Review PR dry run:", len(combined) - len(previous), "new observations")
         return
@@ -97,6 +94,9 @@ def publish(report_path, dry_run=False):
     remote = git("ls-remote", "--heads", "origin", "refs/heads/" + BRANCH).split()
     if remote and (len(remote) != 2 or not re.fullmatch(r"[0-9a-f]{40}", remote[0])):
         raise ValueError("Unexpected managed branch identity")
+    if not remote and combined == previous:
+        print("No new review observations.")
+        return
     rows = json.loads(command("gh", "pr", "list", "--repo", repo, "--base", "main",
                               "--head", BRANCH, "--state", "all", "--limit", "100",
                               "--json", "number,state,headRefName,headRepositoryOwner,isCrossRepository,author").stdout)

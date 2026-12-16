@@ -46,7 +46,11 @@ def inspect_candidates(entries, candidates, config, monitor, today, mode, repo_k
     admitted = {u for e in entries for u in (e.get("url"), e.get("primary_source"), e.get("affiliation_source"), *e.get("sources", []))
                 if isinstance(u, str)}
     admitted_roots = {repo_key(u) for u in admitted} - {None}
-    urls = {u for c in active if (u := candidate_url(c.get("url"))) and u not in admitted}
+    rejected = {u for c in candidates if isinstance(c, dict) and c.get("status") == "rejected"
+                and (u := candidate_url(c.get("url")))}
+    rejected_roots = {repo_key(u) for u in rejected} - {None}
+    urls = {u for c in active if (u := candidate_url(c.get("url"))) and u not in admitted
+            and u not in rejected and repo_key(u) not in rejected_roots}
     # Resume queues can hold personal documents. Do not fetch any candidate
     # source or repository until explicit admission and consent.
     roots = ({repo_key(u) for u in urls} - {None} - admitted_roots) if kind != "resumes" else set()
@@ -63,8 +67,11 @@ def inspect_candidates(entries, candidates, config, monitor, today, mode, repo_k
             age = (today - date.fromisoformat(c.get("checked_on", ""))).days
         except (ValueError, TypeError):
             age = None
-        if u and (age is None or age < 0 or age > 90):
-            stale.append({"url": u, "age_days": age, "review": "candidate-evidence-recheck"})
+        if u in urls and (age is None or age < 0 or age > 90):
+            if kind == "resumes":
+                stale.append({"review": "candidate-evidence-recheck"})
+            else:
+                stale.append({"url": u, "age_days": age, "review": "candidate-evidence-recheck"})
     if mode in ("weekly", "monthly"):
         if kind != "resumes":
             for u in rotate(urls, 20, today, cadence=7):
@@ -88,7 +95,7 @@ def inspect_candidates(entries, candidates, config, monitor, today, mode, repo_k
                 search_status.append({"page": page, "state": state.get("state"), "http": state.get("http")})
                 if not isinstance(found, list):
                     break
-                for item in found:
+                for item in found[:30]:
                     if not isinstance(item, dict):
                         continue
                     name = item.get("full_name")

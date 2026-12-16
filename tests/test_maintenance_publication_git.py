@@ -167,3 +167,38 @@ class PublicationGitTests(unittest.TestCase):
         with patch("maintenance_publish.MAX_LEDGER_BYTES", 10):
             with self.assertRaisesRegex(ValueError, "byte limit"):
                 merge_ledger({}, rows)
+
+
+    def test_orphaned_review_recovers_without_new_observation(self):
+        self.make_report("one")
+        original = self.command
+        def fail_create(*args, **kwargs):
+            if args[:3] == ("gh", "pr", "create"):
+                raise RuntimeError("simulated PR service failure")
+            return original(*args, **kwargs)
+        with patch.object(publisher, "command", side_effect=fail_create):
+            with self.assertRaises(RuntimeError):
+                publisher.publish(self.report)
+        first = self.branch_head()
+        self.git("checkout", "--detach", self.base)
+        data = json.loads(self.report.read_text())
+        data["sources"] = {}
+        self.report.write_text(json.dumps(data))
+        publisher.publish(self.report)
+        self.assertEqual(self.creates, 1)
+        self.assertEqual(self.branch_head(), first)
+        self.assertEqual(self.run_git(self.remote, "rev-parse", "refs/heads/main"), self.base)
+
+    def test_unrelated_managed_branch_rejected(self):
+        self.git("checkout", "-b", publisher.BRANCH)
+        (self.work / "README.md").write_text("unexpected\n")
+        self.git("add", "README.md")
+        self.git("commit", "--author", "github-actions[bot] <" + publisher.BOT_EMAIL + ">", "-m", publisher.MESSAGE)
+        self.git("push", "origin", "HEAD:refs/heads/" + publisher.BRANCH)
+        first = self.branch_head()
+        self.git("checkout", "--detach", self.base)
+        self.make_report("one")
+        with self.assertRaisesRegex(ValueError, "unrelated"):
+            publisher.publish(self.report)
+        self.assertEqual(self.branch_head(), first)
+        self.assertEqual(self.creates, 0)
