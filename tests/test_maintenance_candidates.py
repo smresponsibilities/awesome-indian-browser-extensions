@@ -105,3 +105,41 @@ class CandidateMaintenanceTests(unittest.TestCase):
         rows = review_records(entries, report)
         self.assertEqual(len(rows), 1)
         self.assertEqual(next(iter(rows.values()))["type"], "catalog-freshness-review")
+    def test_sparse_search_rotates_to_alternate_query(self):
+        from urllib.parse import parse_qs, urlsplit
+        from unittest.mock import MagicMock
+        for kind in ("desktop", "isp"):
+            mon = MagicMock()
+            mon.api.side_effect = [
+                ({"state": "baseline", "http": 200}, []),
+                ({"state": "baseline", "http": 200},
+                 [{"full_name": "a/new", "id": 43, "stars": 1}])]
+            report = build_report([], [], {"kind": kind}, mon, TODAY, "weekly", "")
+            calls = [parse_qs(urlsplit(x.args[0]).query) for x in mon.api.call_args_list]
+            self.assertEqual(len(calls), 2)
+            self.assertNotEqual(calls[0]["q"], calls[1]["q"])
+            self.assertEqual([x["page"] for x in calls], [["1"], ["1"]])
+            self.assertEqual([x["repository"] for x in report["discovery"]], ["a/new"])
+            self.assertEqual([x["result_count"] for x in report["candidate_monitoring"]["search_status"]], [0, 1])
+
+    def test_full_search_uses_second_page_and_dedup(self):
+        from urllib.parse import parse_qs, urlsplit
+        from unittest.mock import MagicMock
+        rows = [{"full_name": f"a/r{i}", "id": i+1, "stars": 1} for i in range(30)]
+        mon = MagicMock()
+        mon.api.side_effect = [
+            ({"state": "baseline", "http": 200}, rows),
+            ({"state": "baseline", "http": 200}, rows[-1:] + [{"full_name": "a/new", "id": 100, "stars": 1}])]
+        report = build_report([], [], {"kind": "underrated"}, mon, TODAY, "weekly", "")
+        calls = [parse_qs(urlsplit(x.args[0]).query) for x in mon.api.call_args_list]
+        self.assertEqual(calls[0]["q"], calls[1]["q"])
+        self.assertEqual([x["page"] for x in calls], [["1"], ["2"]])
+        self.assertEqual(len(report["discovery"]), 31)
+
+    def test_search_unavailability_does_not_trigger_fallback(self):
+        from unittest.mock import MagicMock
+        mon = MagicMock()
+        mon.api.return_value = ({"state": "unavailable", "http": 429}, None)
+        report = build_report([], [], {"kind": "desktop"}, mon, TODAY, "weekly", "")
+        self.assertEqual(mon.api.call_count, 1)
+        self.assertEqual(report["discovery"], [])

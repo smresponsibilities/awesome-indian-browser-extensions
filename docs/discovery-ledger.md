@@ -1,3 +1,5 @@
 # Persistent discovery review
 
 Weekly GitHub search leads and stale evidence are copied into the review-only ledger as unverified observations. Repository IDs and canonical names identify leads, while mutable stars and daily evidence age remain in temporary audit reports; repeated observations deduplicate. Neither admission, affiliation, consent nor licensing is inferred. Stale admitted catalog evidence is recorded only for exact current entry URLs. Unadmitted resume document URLs are not copied into the persistent ledger. Existing editorial records remain untouched. Ledger entries are historical observations, not an automatically resolved issue tracker.
+
+Weekly searches make at most two calls. A full first page allows page two of the same query; a sparse or empty first page uses an alternate query, starting at page one. An unavailable or rate-limited search stops without fallback. Search status includes query index and returned row count. Desktop discovery includes Tauri and Electron topics; ISP discovery includes India broadband and ISP name/description keywords. All matches remain unverified leads.

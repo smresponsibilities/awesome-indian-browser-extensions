@@ -9,7 +9,8 @@ ACTIVE = frozenset({"under-review", "requires-manual-verification", "pending", "
 SEARCH = {
     "underrated": ("topic:india stars:0..99", "india in:description stars:0..99"),
     "portfolios": ("topic:india topic:portfolio", "india in:description topic:portfolio"),
-    "desktop": ("topic:india topic:desktop-app", "india in:description topic:desktop"),
+    "desktop": ("topic:india topic:desktop-app", "india in:description topic:tauri",
+                "india in:description topic:electron"),
     "accessibility": ("topic:india topic:accessibility", "india in:description topic:accessibility"),
     "extensions": ("topic:india topic:browser-extension", "india in:description topic:chrome-extension"),
     "profiles": ("topic:india topic:github-profile", "india in:description topic:github-profile-readme"),
@@ -17,7 +18,8 @@ SEARCH = {
     # repositories are contextual leads only; an individual's opt-in is separate.
     "resumes": ("topic:india topic:resume-template", "india in:description topic:resume-template"),
     "billing": ("topic:india topic:billing", "india in:description topic:payments"),
-    "isp": ("topic:india topic:networking", "india in:description topic:isp"),
+    "isp": ("india broadband in:name,description", "india isp in:name,description",
+            "topic:india topic:networking"),
     "home-assistant": ("topic:india topic:home-assistant", "india in:description topic:home-assistant"),
 }
 
@@ -82,17 +84,21 @@ def inspect_candidates(entries, candidates, config, monitor, today, mode, repo_k
                 registries[endpoint] = dict(result, kind=adapter_kind, metadata=data)
         queries = SEARCH.get(kind, ())
         if queries:
-            # Rotate query and page selection, bound search cost to two pages.
-            query = queries[(today.toordinal() // 7) % len(queries)]
+            # Rotate queries; use the second request for a different query if
+            # the first page is sparse. Never exceed two search requests.
+            query_index = (today.toordinal() // 7) % len(queries)
+            page = 1
             seen_ids = {x["metadata"]["id"] for x in observations.values()
                         if isinstance(x.get("metadata"), dict) and type(x["metadata"].get("id")) is int}
             # Include already cached admitted IDs where available is handled by
             # canonical-name dedup; an unverified alias remains a review lead.
-            for page in (1, 2):
-                params = urlencode({"q": query + " archived:false fork:false", "sort": "updated",
+            for attempt in range(2):
+                params = urlencode({"q": queries[query_index] + " archived:false fork:false", "sort": "updated",
                                     "per_page": 30, "page": page})
                 state, found = monitor.api("/search/repositories?" + params)
-                search_status.append({"page": page, "state": state.get("state"), "http": state.get("http")})
+                search_status.append({"page": page, "query_index": query_index,
+                                      "result_count": min(len(found), 30) if isinstance(found, list) else None,
+                                      "state": state.get("state"), "http": state.get("http")})
                 if not isinstance(found, list):
                     break
                 for item in found[:30]:
@@ -113,7 +119,12 @@ def inspect_candidates(entries, candidates, config, monitor, today, mode, repo_k
                     discovery.append({"repository": key, "repository_id": ident, "stars": stars,
                                       "decision": "unreviewed-search-result"})
                 if len(found) < 30:
-                    break
+                    if len(queries) < 2:
+                        break
+                    query_index = (query_index + 1) % len(queries)
+                    page = 1
+                else:
+                    page = 2
     return {"total": len(candidates), "active": len(active), "repository_total": len(roots),
             "source_total": 0 if kind == "resumes" else len(urls),
             "repositories": observations, "releases": releases, "sources": sources,
