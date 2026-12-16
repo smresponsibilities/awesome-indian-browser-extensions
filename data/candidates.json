@@ -40,5 +40,11 @@
     "status": "under-review",
     "reason": "MIT, 63 stars on 2026-12-16; customizable page element keyboard actions. Chrome store https://chromewebstore.google.com/detail/my-web-shortcuts/eieokkopejddkfnfioklcjabmhpbmgke; creator self-stated India https://dev.to/prakhartiwari0; author announcement https://forum.fossunited.org/t/chrome-extension-to-create-custom-keyboard-shortcuts-in-any-website/2590. Audit manifest, host access, data handling, source/store parity and maintenance.",
     "checked_on": "2026-12-16"
+  },
+  {
+    "url": "https://github.com/pritkr/predirect",
+    "status": "under-review",
+    "reason": "GPL-3.0 Firefox distribution https://addons.mozilla.org/en-US/firefox/addon/predirector/versions/ and Chrome https://chromewebstore.google.com/detail/predirect/aiillidfcgfckfhkpiakhkkpbkknagnp; 280 stars observed in GitHub crawl. Redirects to alternative frontends. FOSS United announcement https://forum.fossunited.org/t/predirect-web-extension-that-automatically-redirects-popular-sites-to-privacy-friendly-frontends/2622; India affiliation not independently established. Verify historical libreom URL identity, manifests, redirect destinations, release parity and consent.",
+    "checked_on": "2026-12-16"
   }
 ]
