@@ -4,5 +4,11 @@
     "status": "rejected",
     "reason": "GitRepoTools — existing reviewed lead. Directory-owner editorial decision: rejected 2026-12-16. Do not promote without new approval.",
     "checked_on": "2026-12-16"
+  },
+  {
+    "url": "https://github.com/varshneydevansh/FilterTube",
+    "status": "under-review",
+    "reason": "FilterTube: MIT YouTube content filtering; Firefox https://addons.mozilla.org/en-US/firefox/addon/filtertube/ and Chrome https://chromewebstore.google.com/detail/filtertube/cjmdggnnpmpchholgnkfokibidbbnfgc listings; maintainer https://devanshvarshney.com/projects/filtertube ; FOSS United productivity directory. Verify affiliation, permissions and privacy. New research lead only; no outreach authorized.",
+    "checked_on": "2026-12-16"
   }
 ]
