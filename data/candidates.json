@@ -178,5 +178,17 @@
     "status": "under-review",
     "reason": "Firefox Packetwise v1.12.0 dated 2026-11-19 per official store, MPL-2.0, HTTP inspection for debugging with desktop and Android availability advertised. Required tabs and all-site access, zero reviews at retrieval 2026-12-16. Publisher explicitly states Pune, India at https://addons.mozilla.org/en-US/firefox/user/20331467/. Source repository and runtime not verified; audit sensitive request data, credential redaction, storage, network destinations and privacy claims before admission. Use only on authorized systems.",
     "checked_on": "2026-12-16"
+  },
+  {
+    "url": "https://addons.mozilla.org/en-US/firefox/addon/my-location-now/",
+    "status": "under-review",
+    "reason": "Official Firefox listing identifies publisher Appsplug Software India Private Limited, MPL-2.0, version 1.0.0 dated 2023-06-21, 15 users in observed crawl. Requires location permission; publisher claims no background tracking or storage, but location/map requests and shareable URLs need independent privacy audit. Public source repository, ongoing maintenance and consent not established; hold admission.",
+    "checked_on": "2026-12-16"
+  },
+  {
+    "url": "https://github.com/Sri-Krishna-V/Elu",
+    "status": "under-review",
+    "reason": "Chrome MV3 MIT-licensed accessibility extension using WebGPU, WebLLM and speech synthesis. README identifies AMD Slingshot 2026; organizer requires Indian-institution enrollment https://amdslingshot.in/ but actual individual eligibility not independently confirmed. README declares activeTab, storage, scripting, tts, offscreen and chrome.storage.sync; inspect actual manifest, host permissions, model download and speech traffic. Official store/release not verified; source build only, consent pending.",
+    "checked_on": "2026-12-16"
   }
 ]
