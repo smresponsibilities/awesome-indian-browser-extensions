@@ -16,6 +16,7 @@ from check_links import public_endpoint, PinnedHTTPS
 from validate import ROOT, load, validate
 from review_freshness import review
 from maintenance_adapters import adapter, parse_metadata
+from maintenance_extension_stores import ENDPOINTS, parse_store, store_endpoint
 from maintenance_candidates import inspect_candidates
 
 REPO = re.compile(r"[A-Za-z0-9][A-Za-z0-9-]*/[A-Za-z0-9_.-]+")
@@ -77,6 +78,11 @@ def request(url, headers, limit=MAX_BODY, tries=2):
                 continue
             if status != 200:
                 return status, etag, None
+            if headers.get("Accept") == "application/xml, text/xml":
+                media = (response.getheader("Content-Type") or "").split(";")[0].strip().lower()
+                if media not in ("application/xml", "text/xml"):
+                    return status, etag, None
+                limit = min(limit, 65536)
             body = response.read(limit + 1)
             return (status, etag, body) if len(body) <= limit else (status, etag, None)
         except (OSError, ValueError, UnicodeError, http.client.HTTPException):
@@ -100,6 +106,8 @@ class Monitor:
         key = hashlib.sha256((("api|" if api else "public|") + url + ("|" + adapter_kind if adapter_kind else "")).encode()).hexdigest()
         old = self.cache.get(key, {})
         headers = {"User-Agent": "DirectoryMaintenance/1.0", "Accept-Encoding": "identity"}
+        if adapter_kind in ENDPOINTS:
+            headers["Accept"] = "application/xml, text/xml"
         if api:
             headers.update({"Authorization": "Bearer " + self.token,
                             "Accept": "application/vnd.github+json",
@@ -141,7 +149,8 @@ class Monitor:
                 return {"state": "unavailable", "http": status}, None
         if adapter_kind:
             try:
-                value = parse_metadata(adapter_kind, json.loads(body))
+                value = (parse_store(adapter_kind, url, body) if adapter_kind in ENDPOINTS
+                         else parse_metadata(adapter_kind, json.loads(body)))
                 digest = hashlib.sha256(json.dumps(value, sort_keys=True).encode()).hexdigest()
                 state = "baseline" if not old.get("digest") else (
                     "unchanged" if old["digest"] == digest else "changed-review")
@@ -265,6 +274,13 @@ def main():
         ):
             result, data = monitor.get(url, adapter_kind=kind)
             report["live_probes"][kind] = dict(result, metadata=data)
+        if config["kind"] == "extensions":
+            report["optional_store_probes"] = {}
+            for kind, ident in (("chrome-store", "aapbdbdomjkkjkaonfhkkikfgjllcleb"),
+                                ("edge-store", "odfafepnkmbhccpbejgmiehpchacaeak")):
+                result, data = monitor.get(store_endpoint(kind, ident), adapter_kind=kind)
+                report["optional_store_probes"][kind] = dict(result, metadata=data)
+                print("Store probe", kind, result["state"], result.get("http"))
         for kind, result in report["live_probes"].items():
             print("Live probe", kind, result["state"], result.get("http"))
     report["catalog_sha256"] = hashlib.sha256((ROOT / "data/entries.json").read_bytes()).hexdigest()
