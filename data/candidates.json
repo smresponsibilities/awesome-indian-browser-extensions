@@ -76,5 +76,11 @@
     "status": "under-review",
     "reason": "MIT, 86 stars observed 2026-12-16; official Firefox https://addons.mozilla.org/en-US/firefox/addon/codeforces-lite/ and Chrome https://chromewebstore.google.com/detail/codeforces-lite-dark-mode/hgcgfmgjkfjmhoebifgmbfipinkkjgco. Coauthor affiliation https://addons.mozilla.org/en-US/firefox/user/18973032/. Monaco editor, themes, templates, timer; README documents third-party API keys for testing functionality. Audit manifest, secret handling, remote services, store/source parity and maintenance before admission.",
     "checked_on": "2026-12-16"
+  },
+  {
+    "url": "https://github.com/gautamkrishnar/motrix-webextension",
+    "status": "under-review",
+    "reason": "GPL-3.0-only per Mozilla https://addons.mozilla.org/en-US/firefox/addon/motrixwebextension/; version 26.11.10 dated 2026-11-10, 1130 users, 2.7/5 from 40 ratings in reviewed crawl. Chrome listing https://chromewebstore.google.com/detail/motrix-webextension/djlkbfdlljbachafjmfomhaciglnmkgj?hl=en ; explicit India affiliation https://addons.mozilla.org/en-US/firefox/user/11199710/. Delegates downloads to running Motrix; required downloads/history and notifications permissions, optional all-site access; no collection declared by developer. Audit RPC credentials, permission scope, release parity and reliability before admission.",
+    "checked_on": "2026-12-16"
   }
 ]
