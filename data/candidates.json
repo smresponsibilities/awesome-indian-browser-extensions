@@ -190,5 +190,11 @@
     "status": "under-review",
     "reason": "Chrome MV3 MIT-licensed accessibility extension using WebGPU, WebLLM and speech synthesis. README identifies AMD Slingshot 2026; organizer requires Indian-institution enrollment https://amdslingshot.in/ but actual individual eligibility not independently confirmed. README declares activeTab, storage, scripting, tts, offscreen and chrome.storage.sync; inspect actual manifest, host permissions, model download and speech traffic. Official store/release not verified; source build only, consent pending.",
     "checked_on": "2026-12-16"
+  },
+  {
+    "url": "https://github.com/A-shlesh/Nudi",
+    "status": "under-review",
+    "reason": "MIT-licensed Chrome extension, direct source README, LICENSE and extension/manifest.json inspected 2026-12-16. Project finalist in wHACKiest 2026 (CodeRIT, Ramaiah Institute of Technology, Bengaluru), India-specific elder-safety use case. Manifest v3 lists sidePanel, activeTab, scripting, storage and contextMenus; host permission limited to http://localhost:8787/*, while content script matches HTTP/HTTPS pages at document_start. README describes optional hosted AWS backend, local Ollama/offline rules, optional Gemini/Groq/Bedrock and optional ElevenLabs/browser voice, with consent-first family access. Audit captured DOM/text, backend transfer paths, credentials, unsafe-domain false positives, source/release parity, broad content-script behavior, and independent security claims. Do not imply payment blocking is proven; no browser install or transactions performed. India institutional signal is hackathon participation, not verified home address of individual contributors.",
+    "checked_on": "2026-12-16"
   }
 ]
