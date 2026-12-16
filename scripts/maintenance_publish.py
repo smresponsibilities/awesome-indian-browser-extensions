@@ -176,6 +176,17 @@ def encode_ledger(rows):
     return text
 
 
+def ledger_capacity(rows):
+    """Report exact usage; warn at 80% without discarding observations."""
+    encoded = encode_ledger(rows)
+    count = len(rows)
+    size = len(encoded.encode("utf-8"))
+    return {"records": count, "record_limit": MAX_LEDGER_RECORDS,
+            "bytes": size, "byte_limit": MAX_LEDGER_BYTES,
+            "warning": count * 5 >= MAX_LEDGER_RECORDS * 4
+                       or size * 5 >= MAX_LEDGER_BYTES * 4}
+
+
 def merge_ledger(old, new):
     validate_ledger(old)
     validate_ledger(new)
@@ -214,6 +225,10 @@ def main():
         if args.output:
             args.output.write_text(encode_ledger(updated), encoding="utf-8")
         print("New review observations:", len(updated) - len(prior))
+        capacity = ledger_capacity(updated)
+        print("Review ledger capacity:", json.dumps(capacity, sort_keys=True))
+        if capacity["warning"]:
+            print("WARNING: review ledger >=80% capacity; export verified archive and request maintainer retention review")
 
 
 if __name__ == "__main__":
