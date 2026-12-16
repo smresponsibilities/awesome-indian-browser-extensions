@@ -22,5 +22,17 @@
     "status": "under-review",
     "reason": "Indian Languages Toolkit by Free Software Movement of India and Ferdose; official Firefox listing establishes publisher and extension. Older listing, current compatibility, source/license, permissions and maintenance need independent verification.",
     "checked_on": "2026-12-16"
+  },
+  {
+    "url": "https://github.com/Covai-Labs/decant-browser-extension",
+    "status": "under-review",
+    "reason": "Decant, AGPL-3.0, web-to-Markdown extraction; official Chrome listing https://chromewebstore.google.com/detail/decant-web-to-markdown-cl/gaedmbipeogpcddnoedpmjcemgcoboaa; affiliation https://github.com/Covai-Labs. Verify manifest permissions, host access, network behavior, store/source parity and maintenance.",
+    "checked_on": "2026-12-16"
+  },
+  {
+    "url": "https://github.com/Covai-Labs/ace",
+    "status": "under-review",
+    "reason": "AI Chat Exporter, AGPL-3.0-only with FOSS linking exception; official Firefox listing https://addons.mozilla.org/en-US/firefox/addon/ai-chat-export/ and version history; India affiliation https://github.com/Covai-Labs. Verify host permissions, extraction scope, handling of sensitive conversations, network behavior and store/source parity. Privacy claims not independently tested.",
+    "checked_on": "2026-12-16"
   }
 ]
