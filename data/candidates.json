@@ -100,5 +100,11 @@
     "status": "under-review",
     "reason": "ATINPARSE Firefox 1.0.0 dated 2026-10-14, MIT per store, explicit Surat India affiliation. DOM/CSS diagnostics and live styling suggestions. Zero reviews/users at reviewed listing and required all-site access; claims no collection and network traffic, not independently tested. Verify source availability, permissions, actual diagnostic quality and consent before admission.",
     "checked_on": "2026-12-16"
+  },
+  {
+    "url": "https://github.com/n4ze3m/page-assist",
+    "status": "under-review",
+    "reason": "MIT source, local-model browser sidebar and webpage chat; explicit Kerala India affiliation https://n4ze3m.com/ and GitHub README states made in Alappuzha. Firefox https://addons.mozilla.org/en-US/firefox/addon/page-assist/ and Chrome store https://chromewebstore.google.com/detail/page-assist-a-web-ui-for/jfgfiigpkhlkbnfnbobbkinehhfdhndo linked. Local and optional remote model endpoints/share feature differ; verify manifest, actual data flow, source/store parity and consent. Above underrated star threshold.",
+    "checked_on": "2026-12-16"
   }
 ]
