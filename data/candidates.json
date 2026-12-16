@@ -106,5 +106,17 @@
     "status": "under-review",
     "reason": "MIT source, local-model browser sidebar and webpage chat; explicit Kerala India affiliation https://n4ze3m.com/ and GitHub README states made in Alappuzha. Firefox https://addons.mozilla.org/en-US/firefox/addon/page-assist/ and Chrome store https://chromewebstore.google.com/detail/page-assist-a-web-ui-for/jfgfiigpkhlkbnfnbobbkinehhfdhndo linked. Local and optional remote model endpoints/share feature differ; verify manifest, actual data flow, source/store parity and consent. Above underrated star threshold.",
     "checked_on": "2026-12-16"
+  },
+  {
+    "url": "https://addons.mozilla.org/en-US/firefox/addon/nsbiz-helper/",
+    "status": "under-review",
+    "reason": "NSBiz Helper Firefox v1.2.1 dated 2026-11-29, proprietary All Rights Reserved; self-stated Ludhiana, Punjab affiliation https://addons.mozilla.org/en-US/firefox/user/13314181/. GST/IFSC utilities and bookkeeping backups. Store documents downloads, notifications, vendor domain access and optional native messaging; sensitive records stored without password protection, optional third-party transfers. Verify privacy, license acceptance, source availability and actual behavior before admission.",
+    "checked_on": "2026-12-16"
+  },
+  {
+    "url": "https://addons.mozilla.org/en-US/firefox/addon/klak-new-tab/",
+    "status": "under-review",
+    "reason": "Klak New Tab v4.0.0 dated 2026-03-10, MPL-2.0; customizable clock with 12 themes, Firefox desktop/Android listing. Publisher explicitly states India at https://addons.mozilla.org/pt-BR/firefox/user/16684200/. Low-priority design lead; source, originality, actual permissions and maintenance need review.",
+    "checked_on": "2026-12-16"
   }
 ]
