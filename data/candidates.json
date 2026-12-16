@@ -130,5 +130,11 @@
     "status": "under-review",
     "reason": "OpenSetu v1.3.0 July 10 2026, All Rights Reserved, explicit built-in-India statement. Alternative domain namespace resolver, not standard ICANN DNS; Firefox desktop/Android. Requires proxy control and all-website data access. Hold pending independent resolver trust, TLS, traffic routing, privacy and source review; no installation performed.",
     "checked_on": "2026-12-16"
+  },
+  {
+    "url": "https://github.com/subins2000/indicen",
+    "status": "under-review",
+    "reason": "Indic-En, GPL-3.0 Firefox extension https://addons.mozilla.org/en-US/firefox/addon/indicen/, offline Malayalam/Hindi/Kannada romanization. Author self-states Thrissur, Kerala https://github.com/subins2000 and DebConf https://debconf24.debconf.org/users/subins2000/. Canonical GitLab https://gitlab.com/subins2000/indicen, GitHub mirror 17 stars and 39 commits. Store version 3.0.1 last updated May 18 2021; all-site access, old build dependencies; verify present maintenance, source/store parity and privacy before admission.",
+    "checked_on": "2026-12-16"
   }
 ]
