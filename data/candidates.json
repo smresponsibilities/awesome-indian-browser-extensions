@@ -220,5 +220,11 @@
     "status": "requires-manual-verification",
     "reason": "Manifest V3 browser extension/demo that locally redacts names, email, Indian phone numbers, Aadhaar-format values and PAN-format values before paste, with reversible in-memory placeholders and documented synthetic evaluation. README explicitly discloses weak name-detection recall and that the real Chrome extension path was not live-browser verified; no explicit license was found in the inspected root and creator India affiliation is unresolved. All-sites content-script scope, sensitive-data handling, Aadhaar/PAN claims and live extension behavior require manual verification; candidate only.",
     "checked_on": "2026-12-16"
+  },
+  {
+    "url": "https://github.com/ritikj26/PII-Redactor-Chrome-Extension",
+    "status": "requires-manual-verification",
+    "reason": "Manifest V3 privacy extension for ChatGPT, Gemini and Claude that locally redacts Aadhaar, PAN and credit-card patterns and restores mapped values in displayed responses. README explicitly identifies it as a final-year project for TCET, Mumbai, providing institutional India affiliation, and manifest scopes content scripts to the three AI sites. No explicit license was found in the inspected root; Aadhaar/PAN detector correctness, local mapping/storage privacy and live-browser behavior require manual verification; candidate only.",
+    "checked_on": "2026-12-16"
   }
 ]
