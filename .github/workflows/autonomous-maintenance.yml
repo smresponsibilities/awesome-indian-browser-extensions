@@ -1,0 +1,60 @@
+name: Autonomous maintenance audit
+on:
+  push:
+    branches: ['feat/autonomous-maintenance']
+  schedule:
+    - cron: '27 2 * * *'
+    - cron: '29 3 * * 2'
+    - cron: '35 4 1 * *'
+  workflow_dispatch:
+permissions:
+  contents: read
+  issues: read
+concurrency:
+  group: autonomous-maintenance-${{ github.ref }}
+  cancel-in-progress: false
+jobs:
+  audit:
+    if: github.event_name == 'push' || github.ref == 'refs/heads/main'
+    runs-on: ubuntu-24.04
+    timeout-minutes: 20
+    steps:
+      - uses: actions/checkout@11bd71901bbe5b1630ceea73d27597364c9af683
+        with:
+          persist-credentials: false
+      - name: Validate and test maintenance
+        run: |
+          python3 scripts/validate.py
+          python3 scripts/generate.py --check
+          python3 -m unittest discover -s tests -p 'test_autonomous_maintenance.py' -v
+      - uses: actions/cache@5a3ec84eff668545956fd18022155c47e93e2684
+        if: github.ref == 'refs/heads/main'
+        with:
+          path: ${{ runner.temp }}/directory-maintenance-cache
+          key: directory-maintenance-v1-${{ github.run_id }}-${{ github.run_attempt }}
+          restore-keys: directory-maintenance-v1-
+      - name: Run read-only maintenance
+        env:
+          GITHUB_TOKEN: ${{ github.token }}
+          EVENT: ${{ github.event_name }}
+          SCHEDULE: ${{ github.event.schedule }}
+        shell: bash
+        run: |
+          set -euo pipefail
+          mode=daily
+          case "$SCHEDULE" in
+            '29 3 * * 2') mode=weekly ;;
+            '35 4 1 * *') mode=monthly ;;
+          esac
+          args=()
+          if [[ "$EVENT" == push ]]; then args+=(--offline); mode=monthly; fi
+          python3 scripts/autonomous_maintenance.py --mode "$mode" "${args[@]}" \
+            --cache "$RUNNER_TEMP/directory-maintenance-cache/state.json" \
+            --output "$RUNNER_TEMP/directory-maintenance-report.json"
+          git diff --exit-code
+      - uses: actions/upload-artifact@ea165f8d65b6e75b540449e92b4886f43607fa02
+        with:
+          name: maintenance-report
+          path: ${{ runner.temp }}/directory-maintenance-report.json
+          retention-days: 30
+          if-no-files-found: error
