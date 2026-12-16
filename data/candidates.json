@@ -82,5 +82,17 @@
     "status": "under-review",
     "reason": "GPL-3.0-only per Mozilla https://addons.mozilla.org/en-US/firefox/addon/motrixwebextension/; version 26.11.10 dated 2026-11-10, 1130 users, 2.7/5 from 40 ratings in reviewed crawl. Chrome listing https://chromewebstore.google.com/detail/motrix-webextension/djlkbfdlljbachafjmfomhaciglnmkgj?hl=en ; explicit India affiliation https://addons.mozilla.org/en-US/firefox/user/11199710/. Delegates downloads to running Motrix; required downloads/history and notifications permissions, optional all-site access; no collection declared by developer. Audit RPC credentials, permission scope, release parity and reliability before admission.",
     "checked_on": "2026-12-16"
+  },
+  {
+    "url": "https://addons.mozilla.org/en-US/firefox/addon/fbip-daily-task-manager/",
+    "status": "under-review",
+    "reason": "FBIP Daily Task Manager v1.0.0, published 2026-11-26, MIT per Mozilla; publisher explicitly states Udaipur, India. Recurring daily tasks, reminders, toolbar count, browser-local storage and optional Firefox Sync. Store declares notifications permission and no collection; no source repository verified, zero reviews; audit manifest, data handling, originality and reliability before admission.",
+    "checked_on": "2026-12-16"
+  },
+  {
+    "url": "https://addons.mozilla.org/en-US/firefox/addon/web-clipper-super-productivity/",
+    "status": "under-review",
+    "reason": "Web Clipper for Super Productivity v1.1.5, updated 2026-12-15, MIT per Mozilla. Local REST API task capture; optional localhost permission, data declaration includes authentication, browsing activity and website content. Linked source https://github.com/sravan-kb/super-productivity-browser-extension inaccessible during review; India affiliation unresolved. Verify local-only behavior, token handling, source parity and affiliation.",
+    "checked_on": "2026-12-16"
   }
 ]
