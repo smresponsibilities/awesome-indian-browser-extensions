@@ -90,6 +90,23 @@ def review_records(entries, report):
         if isinstance(info, dict) and (info.get("state") == "closed" or
                 (type(info.get("comments")) is int and info["comments"] > 0)):
             add("consent-response-review", key, {k: info.get(k) for k in ("state", "comments", "updated_at")})
+    candidate = report.get("candidate_monitoring", {})
+    for key, row in candidate.get("repositories", {}).items():
+        info = row.get("metadata")
+        if row.get("state") in ("redirect-review", "possible-missing"):
+            add("candidate-repository-availability", key, row["state"])
+        if isinstance(info, dict) and (info.get("archived") is True or info.get("disabled") is True):
+            add("candidate-repository-status", key, {"archived": info.get("archived"), "disabled": info.get("disabled")})
+    for key, row in candidate.get("releases", {}).items():
+        if row.get("state") == "changed-review" and isinstance(row.get("metadata"), dict):
+            add("candidate-release-review", key, row["metadata"])
+    for key, row in candidate.get("sources", {}).items():
+        if row.get("state") in ("changed-review", "redirect-review", "possible-missing"):
+            add("candidate-source-review", key, {"state": row["state"], "digest": row.get("digest")})
+    for key, row in candidate.get("registries", {}).items():
+        if row.get("state") in ("changed-review", "redirect-review", "possible-missing"):
+            add("candidate-registry-review", key, {"kind": row.get("kind"), "state": row["state"],
+                "metadata": row.get("metadata"), "digest": row.get("digest")})
     for p in report.get("objective_proposals", []):
         # Without a reviewed stable ID, all star proposals require human review.
         e = next((e for e in entries if e["url"] == p["url"]), None)

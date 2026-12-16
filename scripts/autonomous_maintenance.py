@@ -16,6 +16,7 @@ from check_links import public_endpoint, PinnedHTTPS
 from validate import ROOT, load, validate
 from review_freshness import review
 from maintenance_adapters import adapter, parse_metadata
+from maintenance_candidates import inspect_candidates
 
 REPO = re.compile(r"[A-Za-z0-9][A-Za-z0-9-]*/[A-Za-z0-9_.-]+")
 MAX_BODY = 1024 * 1024
@@ -126,7 +127,7 @@ class Monitor:
                 raw = json.loads(body)
                 # Persist only selected public objective values, never issue text.
                 if "/search/repositories?" in url:
-                    value = [{"full_name": x["full_name"], "stars": x["stargazers_count"]}
+                    value = [{"full_name": x["full_name"], "stars": x["stargazers_count"], "id": x["id"]}
                              for x in raw["items"][:30]]
                 elif url.endswith("/releases/latest"):
                     value = {k: raw.get(k) for k in ("tag_name", "published_at")}
@@ -218,23 +219,14 @@ def build_report(entries, candidates, config, monitor, today, mode, own_repo):
         for kind, endpoint in rotate(endpoints, 30, today, cadence=7):
             r, data = monitor.get(endpoint, adapter_kind=kind)
             registries[endpoint] = dict(r, kind=kind, metadata=data)
-        if config.get("kind") == "underrated":
-            query = urlencode({"q": "topic:india stars:0..99 archived:false fork:false",
-                               "sort": "updated", "per_page": 30})
-            _, found = monitor.api("/search/repositories?" + query)
-            known = keys | {repo_key(c.get("url", "")) for c in candidates if isinstance(c, dict)
-                            and isinstance(c.get("url"), str)}
-            for row in found or []:
-                key = str(row.get("full_name", "")).lower()
-                if REPO.fullmatch(key) and key not in known:
-                    known.add(key)
-                    discovery.append({"repository": key, "stars": row.get("stars"),
-                                      "decision": "unreviewed-search-result"})
+    candidate_report = inspect_candidates(entries, candidates, config, monitor, today, mode, repo_key, rotate, adapter)
+    discovery = candidate_report["discovery"]
     return {"mode": mode, "kind": config["kind"], "entries": len(entries),
             "repository_total": len(keys), "source_total": len(urls),
             "repositories": observations, "releases": releases,
             "objective_proposals": proposals, "consent_issue_activity": consent,
             "sources": sources, "registries": registries, "discovery": discovery,
+            "candidate_monitoring": candidate_report,
             "stale_evidence": review(entries, today)}
 
 
