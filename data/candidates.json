@@ -142,5 +142,11 @@
     "status": "under-review",
     "reason": "MIT source and official Firefox https://addons.mozilla.org/en-US/firefox/addon/trin/ v0.2.1 last updated 2024-05-01. 1 GitHub star and 55 commits observed 2026-12-16. Transliteration between Indian scripts (not translation); demo https://sharmaeklavya2.github.io/trin/. Author self-states prior IISc Bangalore/BITS Pilani affiliation, currently US-based https://sharmaeklavya2.github.io/. All-site data access required; Chrome build instructions but signed Chrome distribution not established. Check maintenance, manifest, network behavior, source/store parity, scope and consent.",
     "checked_on": "2026-12-16"
+  },
+  {
+    "url": "https://addons.mozilla.org/en-US/firefox/addon/vinzee/",
+    "status": "under-review",
+    "reason": "Vinzee voice dictation and smart notes by Adpanda Technologies, Pune, India, Firefox 1.0.20 dated 2026-09-16, proprietary All Rights Reserved. Free English browser recognition; paid English/Hindi/Marathi cloud speech. Store declares collection of personal communications and website content; review data flow, permissions, retention, pricing and actual functionality before admission. No installation performed.",
+    "checked_on": "2026-12-16"
   }
 ]
