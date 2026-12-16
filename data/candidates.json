@@ -148,5 +148,11 @@
     "status": "under-review",
     "reason": "Vinzee voice dictation and smart notes by Adpanda Technologies, Pune, India, Firefox 1.0.20 dated 2026-09-16, proprietary All Rights Reserved. Free English browser recognition; paid English/Hindi/Marathi cloud speech. Store declares collection of personal communications and website content; review data flow, permissions, retention, pricing and actual functionality before admission. No installation performed.",
     "checked_on": "2026-12-16"
+  },
+  {
+    "url": "https://addons.mozilla.org/en-US/firefox/addon/saral-mobile-simulator/",
+    "status": "under-review",
+    "reason": "Saral Mobile Simulator, freemium responsive testing, side-by-side previews, screenshots and reports; official Chrome listing https://chromewebstore.google.com/detail/saral-mobile-simulator-%E2%80%93/ajnkgefipfkaibgfjpcjlodmdiiheled. Company explicitly based in Uttar Pradesh India https://saraltechies.com/terms-and-conditions. Zero Firefox reviews at reviewed crawl; source/license and actual host permissions, screenshot/camera data handling and emulation accuracy need audit; not a substitute for real devices.",
+    "checked_on": "2026-12-16"
   }
 ]
