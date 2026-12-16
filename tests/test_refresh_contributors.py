@@ -101,12 +101,18 @@ class RefreshTests(unittest.TestCase):
             self.assertIn("ref: ${{ github.sha }}", job)
             self.assertNotIn("ref: ${{ inputs.", job)
             self.assertIn("github.ref == 'refs/heads/main'", job)
-            self.assertIn("github.event.pull_request.base.sha == github.sha", job)
-            self.assertIn("!inputs.base_sha", job)
+            self.assertNotIn("github.event.pull_request", job)
+            self.assertNotIn("pull_request_target", job)
             self.assertIn("inputs.base_sha == github.sha", job)
             self.assertIn("github.event_name == 'push'", job)
             self.assertIn("github.event_name == 'workflow_dispatch'", job)
             self.assertIn('test "$(git rev-parse HEAD)" = "$BASE_SHA"', job)
+        self.assertIn("github.event_name == 'schedule'", review)
+        self.assertNotIn("github.event_name == 'schedule'", feedback)
+        refresh = (ROOT / ".github/workflows/refresh-contributors.yml").read_text()
+        self.assertIn("  schedule:\n", refresh)
+        self.assertNotIn("pull_request_target:", refresh)
+        self.assertIn('test "$(git show -s --format=%P "$merge_sha")" = "$BASE_SHA $HEAD_SHA"', review)
 
 
 if __name__ == "__main__":
