@@ -136,5 +136,11 @@
     "status": "under-review",
     "reason": "Indic-En, GPL-3.0 Firefox extension https://addons.mozilla.org/en-US/firefox/addon/indicen/, offline Malayalam/Hindi/Kannada romanization. Author self-states Thrissur, Kerala https://github.com/subins2000 and DebConf https://debconf24.debconf.org/users/subins2000/. Canonical GitLab https://gitlab.com/subins2000/indicen, GitHub mirror 17 stars and 39 commits. Store version 3.0.1 last updated May 18 2021; all-site access, old build dependencies; verify present maintenance, source/store parity and privacy before admission.",
     "checked_on": "2026-12-16"
+  },
+  {
+    "url": "https://github.com/sharmaeklavya2/trin",
+    "status": "under-review",
+    "reason": "MIT source and official Firefox https://addons.mozilla.org/en-US/firefox/addon/trin/ v0.2.1 last updated 2024-05-01. 1 GitHub star and 55 commits observed 2026-12-16. Transliteration between Indian scripts (not translation); demo https://sharmaeklavya2.github.io/trin/. Author self-states prior IISc Bangalore/BITS Pilani affiliation, currently US-based https://sharmaeklavya2.github.io/. All-site data access required; Chrome build instructions but signed Chrome distribution not established. Check maintenance, manifest, network behavior, source/store parity, scope and consent.",
+    "checked_on": "2026-12-16"
   }
 ]
