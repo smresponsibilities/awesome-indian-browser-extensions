@@ -94,5 +94,11 @@
     "status": "under-review",
     "reason": "Web Clipper for Super Productivity v1.1.5, updated 2026-12-15, MIT per Mozilla. Local REST API task capture; optional localhost permission, data declaration includes authentication, browsing activity and website content. Linked source https://github.com/sravan-kb/super-productivity-browser-extension inaccessible during review; India affiliation unresolved. Verify local-only behavior, token handling, source parity and affiliation.",
     "checked_on": "2026-12-16"
+  },
+  {
+    "url": "https://addons.mozilla.org/en-US/firefox/addon/atinparse/",
+    "status": "under-review",
+    "reason": "ATINPARSE Firefox 1.0.0 dated 2026-10-14, MIT per store, explicit Surat India affiliation. DOM/CSS diagnostics and live styling suggestions. Zero reviews/users at reviewed listing and required all-site access; claims no collection and network traffic, not independently tested. Verify source availability, permissions, actual diagnostic quality and consent before admission.",
+    "checked_on": "2026-12-16"
   }
 ]
