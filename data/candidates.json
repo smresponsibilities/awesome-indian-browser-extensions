@@ -154,5 +154,11 @@
     "status": "under-review",
     "reason": "Saral Mobile Simulator, freemium responsive testing, side-by-side previews, screenshots and reports; official Chrome listing https://chromewebstore.google.com/detail/saral-mobile-simulator-%E2%80%93/ajnkgefipfkaibgfjpcjlodmdiiheled. Company explicitly based in Uttar Pradesh India https://saraltechies.com/terms-and-conditions. Zero Firefox reviews at reviewed crawl; source/license and actual host permissions, screenshot/camera data handling and emulation accuracy need audit; not a substitute for real devices.",
     "checked_on": "2026-12-16"
+  },
+  {
+    "url": "https://github.com/zendalona/z.WebKeyBind",
+    "status": "under-review",
+    "reason": "Firefox v1.0.3 dated 2026-04-26, 3 users and zero reviews in retrieved listing https://addons.mozilla.org/en-US/firefox/addon/z-webkeybind/. Custom keyboard shortcuts for clickable elements. Kerala affiliation https://zendalona.com/privacy-policy/. Main store GPL-2.0-only conflicts with All Rights Reserved version-history entry https://addons.mozilla.org/en-CA/firefox/addon/z-webkeybind/versions/; repository license not established. Required all-site and tabs access; audit license, manifest, data flow, source/store parity and runtime.",
+    "checked_on": "2026-12-16"
   }
 ]
