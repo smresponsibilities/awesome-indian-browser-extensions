@@ -70,5 +70,11 @@
     "status": "under-review",
     "reason": "Vidshelf Firefox v3.2.5 dated 2026-11-22; video playback controls, local library, timestamped notes. Developer explicitly states India and IIT Kharagpur affiliation https://addons.mozilla.org/en-US/firefox/user/20349611/. Store license All Rights Reserved; required and optional all-site data access; developer declares no data collection. Source unavailable; hold pending permissions/privacy assessment and consent. Not open source.",
     "checked_on": "2026-12-16"
+  },
+  {
+    "url": "https://github.com/MaanasSehgal/Codeforces-Lite",
+    "status": "under-review",
+    "reason": "MIT, 86 stars observed 2026-12-16; official Firefox https://addons.mozilla.org/en-US/firefox/addon/codeforces-lite/ and Chrome https://chromewebstore.google.com/detail/codeforces-lite-dark-mode/hgcgfmgjkfjmhoebifgmbfipinkkjgco. Coauthor affiliation https://addons.mozilla.org/en-US/firefox/user/18973032/. Monaco editor, themes, templates, timer; README documents third-party API keys for testing functionality. Audit manifest, secret handling, remote services, store/source parity and maintenance before admission.",
+    "checked_on": "2026-12-16"
   }
 ]
