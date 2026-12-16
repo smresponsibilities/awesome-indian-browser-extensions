@@ -226,5 +226,17 @@
     "status": "requires-manual-verification",
     "reason": "Manifest V3 privacy extension for ChatGPT, Gemini and Claude that locally redacts Aadhaar, PAN and credit-card patterns and restores mapped values in displayed responses. README explicitly identifies it as a final-year project for TCET, Mumbai, providing institutional India affiliation, and manifest scopes content scripts to the three AI sites. No explicit license was found in the inspected root; Aadhaar/PAN detector correctness, local mapping/storage privacy and live-browser behavior require manual verification; candidate only.",
     "checked_on": "2026-12-16"
+  },
+  {
+    "url": "https://github.com/manish-9245/csdbuddy",
+    "status": "requires-manual-verification",
+    "reason": "MIT Manifest V3 extension for the Indian CSD AFD portal. It adds search, filters, eligibility views and CSV export; the manifest requests no extension permissions and runs only on afd.csdindia.gov.in. README documents live Chromium testing, local-only caching, no analytics and release checksums. Creator India affiliation is not independently established, and portal-parser stability, authenticated-session handling, store-review status and maintainer permission still need verification.",
+    "checked_on": "2026-12-16"
+  },
+  {
+    "url": "https://github.com/rutvirupani1111/ruko",
+    "status": "requires-manual-verification",
+    "reason": "MIT India-focused anti-scam project with a Chrome/Edge/Firefox extension, on-device TypeScript detection engine, WhatsApp/Gmail warnings, fake-bank-site warnings and UPI-link confirmation. README documents 99 extension unit tests and 21 Playwright fixture tests plus India-specific scam/UPI/TRAI data. Creator India affiliation is not independently established; claimed benchmark accuracy, community lookup privacy, OCR/payment-link behavior, browser permissions and maintainer permission require independent review.",
+    "checked_on": "2026-12-16"
   }
 ]
