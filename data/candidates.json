@@ -160,5 +160,11 @@
     "status": "under-review",
     "reason": "Firefox v1.0.3 dated 2026-04-26, 3 users and zero reviews in retrieved listing https://addons.mozilla.org/en-US/firefox/addon/z-webkeybind/. Custom keyboard shortcuts for clickable elements. Kerala affiliation https://zendalona.com/privacy-policy/. Main store GPL-2.0-only conflicts with All Rights Reserved version-history entry https://addons.mozilla.org/en-CA/firefox/addon/z-webkeybind/versions/; repository license not established. Required all-site and tabs access; audit license, manifest, data flow, source/store parity and runtime.",
     "checked_on": "2026-12-16"
+  },
+  {
+    "url": "https://addons.mozilla.org/en-US/firefox/addon/resume-ai-agent-ats/",
+    "status": "under-review",
+    "reason": "Firefox v1.0.0 dated 2026-06-07, MPL-2.0 in official store, self-stated Bengaluru developer. Captures job descriptions from LinkedIn, Indeed, Naukri and Wellfound; required tabs/site access, optional Gemini API host access. Developer claims no data collection but Gemini processing can involve remote data transfer; audit exact payloads, key storage, source/license, invented resume metrics and actual runtime. One user/no reviews in older crawl; no ATS accuracy claims.",
+    "checked_on": "2026-12-16"
   }
 ]
