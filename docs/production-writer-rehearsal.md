@@ -1,0 +1,3 @@
+# Production writer rehearsal
+
+Both the existing and incoming review ledger must contain canonical SHA-256 observation IDs and exactly the review-only record fields. Limits are enforced on record count and serialized bytes before a branch write. Tampering or capacity exhaustion fails closed. The publisher rechecks main immediately before creating a PR and rejects symlinked ledger parents. Real disposable Git tests now cover preserving unrelated main changes across a bot-branch merge and recovering an existing bot commit after a failed PR creation, as well as stale-main/closed-PR rejection. GitHub PR calls are simulated in these tests; actual scheduled-main permission and branch-protection acceptance is still a separate post-merge gate.

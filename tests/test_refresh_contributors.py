@@ -50,13 +50,22 @@ class RefreshTests(unittest.TestCase):
 
     def test_malformed_closed_wrong_base_or_repo(self):
         for mutate in (lambda p: p.update(number=True), lambda p: p.update(state="closed"),
-                       lambda p: p["base"].update(ref="other"), lambda p: p["base"].update(sha="c"*40),
+                       lambda p: p["base"].update(ref="other"), lambda p: p["base"].update(sha="invalid"),
                        lambda p: p["base"]["repo"].update(full_name="other/catalog"),
                        lambda p: p["head"].update(sha="--help"), lambda p: p.update(head=None)):
             row = pr()
             mutate(row)
             with self.assertRaises(Unavailable):
                 r.discover(Fake([row]), REPO, BASE)
+
+    def test_stale_pr_does_not_block_current_pr(self):
+        stale = pr(7)
+        stale["base"]["sha"] = "c"*40
+        deferred = []
+        self.assertEqual(r.discover(Fake([stale, pr(8)]), REPO, BASE, deferred),
+                         {"include": [{"number": 8, "base": BASE, "head": HEAD}]})
+        self.assertEqual(deferred, [7])
+        self.assertEqual(r.discover(Fake([stale]), REPO, BASE), {"include": []})
 
     def test_main_change_after_listing(self):
         api = Fake([pr()])
@@ -92,12 +101,18 @@ class RefreshTests(unittest.TestCase):
             self.assertIn("ref: ${{ github.sha }}", job)
             self.assertNotIn("ref: ${{ inputs.", job)
             self.assertIn("github.ref == 'refs/heads/main'", job)
-            self.assertIn("github.event.pull_request.base.sha == github.sha", job)
-            self.assertIn("!inputs.base_sha", job)
+            self.assertNotIn("github.event.pull_request", job)
+            self.assertNotIn("pull_request_target", job)
             self.assertIn("inputs.base_sha == github.sha", job)
             self.assertIn("github.event_name == 'push'", job)
             self.assertIn("github.event_name == 'workflow_dispatch'", job)
             self.assertIn('test "$(git rev-parse HEAD)" = "$BASE_SHA"', job)
+        self.assertIn("github.event_name == 'schedule'", review)
+        self.assertNotIn("github.event_name == 'schedule'", feedback)
+        refresh = (ROOT / ".github/workflows/refresh-contributors.yml").read_text()
+        self.assertIn("  schedule:\n", refresh)
+        self.assertNotIn("pull_request_target:", refresh)
+        self.assertIn('test "$(git show -s --format=%P "$merge_sha")" = "$BASE_SHA $HEAD_SHA"', review)
 
 
 if __name__ == "__main__":
