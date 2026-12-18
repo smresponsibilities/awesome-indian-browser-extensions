@@ -238,5 +238,23 @@
     "status": "requires-manual-verification",
     "reason": "MIT India-focused anti-scam project with a Chrome/Edge/Firefox extension, on-device TypeScript detection engine, WhatsApp/Gmail warnings, fake-bank-site warnings and UPI-link confirmation. README documents 99 extension unit tests and 21 Playwright fixture tests plus India-specific scam/UPI/TRAI data. Creator India affiliation is not independently established; claimed benchmark accuracy, community lookup privacy, OCR/payment-link behavior, browser permissions and maintainer permission require independent review.",
     "checked_on": "2026-12-16"
+  },
+  {
+    "url": "https://github.com/souvikghosh957/secret-sanitizer-extension",
+    "status": "requires-manual-verification",
+    "reason": "MIT Manifest V3 extension that masks API keys, tokens and passwords before pasted text reaches ChatGPT, Claude, Gemini or Grok. README documents offline pattern matching, memory-only secret storage, scoped default host permissions and a Chrome Web Store release; manifest confirms the four default AI hosts plus optional broader host access. Creator India affiliation, detector coverage/false positives, optional-host behavior and privacy claims need independent verification.",
+    "checked_on": "2026-12-19"
+  },
+  {
+    "url": "https://github.com/bhvsh/isp-website-block-status",
+    "status": "requires-manual-verification",
+    "reason": "MIT Manifest V3 Chrome extension that checks the current domain against periodically updated ACT Fibernet and Airtel India block lists. Source install and Chrome Web Store use are documented; manifest requests tabs permission and README says network use is limited to fetching block lists. Creator India affiliation, freshness/provenance of block lists, store status and privacy behavior need independent verification.",
+    "checked_on": "2026-12-19"
+  },
+  {
+    "url": "https://github.com/vagxrth/leave-me-alone",
+    "status": "requires-manual-verification",
+    "reason": "MIT Chromium extension targeting GoKwik cross-store identity, fingerprinting and browsing analytics on Indian D2C stores while leaving checkout available. README documents declarative blocking rules, data-clearing controls and Playwright smoke tests across named stores. Creator India affiliation, accuracy of GoKwik behavior claims, current rule coverage, permissions and live checkout compatibility require independent verification.",
+    "checked_on": "2026-12-19"
   }
 ]
