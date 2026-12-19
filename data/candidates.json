@@ -256,5 +256,23 @@
     "status": "requires-manual-verification",
     "reason": "MIT Chromium extension targeting GoKwik cross-store identity, fingerprinting and browsing analytics on Indian D2C stores while leaving checkout available. README documents declarative blocking rules, data-clearing controls and Playwright smoke tests across named stores. Creator India affiliation, accuracy of GoKwik behavior claims, current rule coverage, permissions and live checkout compatibility require independent verification.",
     "checked_on": "2026-12-19"
+  },
+  {
+    "url": "https://github.com/Shreyash-dev06/saksham-path-web-accessibility-extension",
+    "status": "requires-manual-verification",
+    "reason": "MIT Manifest V3 accessibility extension with text-to-speech, reading guide/magnifier, typography and contrast controls plus Indian-language translation. Manifest confirms storage/activeTab and content scripts on HTTP/HTTPS pages. Creator India affiliation, translation/TTS behavior, broad content-script privacy impact, live-browser accessibility and maintainer permission need independent verification.",
+    "checked_on": "2026-12-19"
+  },
+  {
+    "url": "https://github.com/AlbinMK745/Summer-Internship---ISL-Word-Assistant",
+    "status": "requires-manual-verification",
+    "reason": "MIT Chrome extension that highlights Indian Sign Language dictionary words on webpages and shows sign videos, with local preference controls and a documented unpacked install. Creator India/institutional affiliation, sign-dictionary/video provenance, vocabulary coverage, accessibility quality and maintainer permission remain manual gates.",
+    "checked_on": "2026-12-19"
+  },
+  {
+    "url": "https://github.com/Sw4ppleneel/shareless",
+    "status": "requires-manual-verification",
+    "reason": "MIT India-focused local-first Chrome extension for minimizing sensitive-document disclosure, flagging over-asking forms and risky messages, with on-device OCR/PDF processing and documented tests. It handles Aadhaar/PAN/payslip and trust/scam decisions, so creator India affiliation, detector accuracy, legal/privacy claims, extension permissions, external data sources and leak-test guarantees require deeper independent review before admission.",
+    "checked_on": "2026-12-19"
   }
 ]
