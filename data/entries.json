@@ -1,1 +1,30 @@
-[]
+[
+  {
+    "id": "inpass-downloader",
+    "name": "inPASS Downloader",
+    "category": "Productivity",
+    "url": "https://github.com/rohitlee/inPASS-downloader",
+    "description": "Independent Chromium extension for exporting patent documents already accessible on an inPASS application page into a ZIP archive.",
+    "sources": [
+      "https://github.com/rohitlee/inPASS-downloader",
+      "https://github.com/rohitlee/inPASS-downloader/blob/main/manifest.json",
+      "https://github.com/smresponsibilities/awesome-indian-browser-extensions/issues/12"
+    ],
+    "verified_on": "2026-12-24",
+    "status": "documented",
+    "metadata": {
+      "affiliation_evidence": "India-specific inPASS patent-document workflow; maintainer's personal India affiliation not independently established.",
+      "browsers": "Chrome and Chromium-based browsers per README; only unpacked installation documented.",
+      "distribution": "GitHub source checkout; install unpacked in Chromium developer mode. No store listing verified.",
+      "version": "1.0.0 (manifest.json; release artifact not independently checked)",
+      "license": "MIT (repository LICENSE)",
+      "source_artifact_relationship": "Unpacked extension sourced from GitHub repository; packaged binaries not independently compared.",
+      "permissions": "downloads, activeTab, scripting, storage (manifest v3)",
+      "host_access": "Manifest host permissions scoped to iprsearch.ipindia.gov.in over HTTP and HTTPS; uses authenticated session.",
+      "privacy_policy": "README states no collection or analytics; no independent privacy audit or separate policy verified.",
+      "maintenance": "Repository inspected 2026-12-24; release cadence not independently established.",
+      "limitations": "Requires authenticated inPASS document page and CAPTCHA completion; no government affiliation; no Chrome Web Store availability verified; functionality not independently tested.",
+      "evidence_class": "Source README, manifest, license and explicit maintainer consent; independent review pending."
+    }
+  }
+]
