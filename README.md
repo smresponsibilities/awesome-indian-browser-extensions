@@ -6,7 +6,7 @@ Draft infrastructure. Only reviewed, approved entries may appear here.
 
 ## Productivity
 
-- [inPASS Downloader](https://github.com/rohitlee/inPASS-downloader) - Independent Chromium extension for exporting patent documents already accessible on an inPASS application page into a ZIP archive.
+- [inPASS Downloader](<https://github.com/rohitlee/inPASS-downloader>) - Independent Chromium extension for exporting patent documents already accessible on an inPASS application page into a ZIP archive.
 
 ## Contributing
 
