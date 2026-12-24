@@ -4,7 +4,9 @@ Source-backed browser extension discovery; standalone launch under review.
 
 Draft infrastructure. Only reviewed, approved entries may appear here.
 
-No approved entries yet. This is not a launch-ready directory.
+## Developer tools
+
+- [GitRepoTools](<https://github.com/rohit-wadhwa/git-repo-tools>) - Chromium extension adding shortcuts from GitHub repositories to documentation, diagrams, code digests and web IDEs.
 
 ## Contributing
 
