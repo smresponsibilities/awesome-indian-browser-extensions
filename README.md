@@ -4,7 +4,9 @@ Source-backed browser extension discovery; standalone launch under review.
 
 Draft infrastructure. Only reviewed, approved entries may appear here.
 
-No approved entries yet. This is not a launch-ready directory.
+## Productivity
+
+- [inPASS Downloader](https://github.com/rohitlee/inPASS-downloader) - Independent Chromium extension for exporting patent documents already accessible on an inPASS application page into a ZIP archive.
 
 ## Contributing
 
