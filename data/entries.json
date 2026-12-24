@@ -1,1 +1,30 @@
-[]
+[
+  {
+    "id": "gitrepotools",
+    "name": "GitRepoTools",
+    "category": "Developer tools",
+    "url": "https://github.com/rohit-wadhwa/git-repo-tools",
+    "description": "Chromium extension adding shortcuts from GitHub repositories to documentation, diagrams, code digests and web IDEs.",
+    "sources": [
+      "https://github.com/rohit-wadhwa/git-repo-tools",
+      "https://github.com/rohit-wadhwa/git-repo-tools/blob/main/manifest.json",
+      "https://github.com/smresponsibilities/awesome-indian-browser-extensions/issues/2"
+    ],
+    "verified_on": "2026-12-24",
+    "status": "documented",
+    "metadata": {
+      "affiliation_evidence": "Maintainer @rohit-wadhwa explicitly states he is an India-based developer in directory issue #2.",
+      "browsers": "Chrome and Chromium browsers per project README; not independently tested.",
+      "distribution": "GitHub source checkout with unpacked developer-mode installation documented; Chrome Web Store version badge appears in README, store listing not independently verified.",
+      "version": "1.0 per manifest.json; no binary independently tested.",
+      "license": "MIT claimed in README badge; full license terms require independent verification.",
+      "source_artifact_relationship": "Manifest V3 source inspected; installed store artifact not independently compared.",
+      "permissions": "activeTab, storage per manifest.json.",
+      "host_access": "https://github.com/* host permission and GitHub content script; external destination links open online services.",
+      "privacy_policy": "README claims no collection, tracking or analytics; no independent traffic/privacy audit.",
+      "maintenance": "Source inspected 2026-12-24; release cadence not independently verified.",
+      "limitations": "Some shortcuts open third-party online services; private repositories support WebIDE only per README; no runtime tests performed.",
+      "evidence_class": "README, manifest, and explicit maintainer permission; independent review pending."
+    }
+  }
+]
