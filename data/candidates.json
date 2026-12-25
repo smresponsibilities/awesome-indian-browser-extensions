@@ -274,5 +274,11 @@
     "status": "requires-manual-verification",
     "reason": "MIT India-focused local-first Chrome extension for minimizing sensitive-document disclosure, flagging over-asking forms and risky messages, with on-device OCR/PDF processing and documented tests. It handles Aadhaar/PAN/payslip and trust/scam decisions, so creator India affiliation, detector accuracy, legal/privacy claims, extension permissions, external data sources and leak-test guarantees require deeper independent review before admission.",
     "checked_on": "2026-12-19"
+  },
+  {
+    "url": "https://github.com/rahul-codes-insta/better-tab",
+    "status": "under-review",
+    "reason": "Maintainer approved featuring in https://github.com/rahul-codes-insta/better-tab/issues/21 and received directory link. README documents manual Chrome MV3 installation and local storage; manifest v1.0.1 requests storage, unlimitedStorage, favicon, geolocation, identity, declarativeNetRequestWithHostAccess and <all_urls> host access. MIT license. Before admission: establish independent India affiliation, inspect exact release ZIP against source/manifest, assess broad host access and privacy claims, verify maintenance and owner approval. Do not publish yet.",
+    "checked_on": "2026-12-25"
   }
 ]
